@@ -1,0 +1,81 @@
+#!/bin/bash
+set -euo pipefail
+cd "$(dirname "$0")/.."
+scripts/package
+mkdir -p out/cache/arm64
+(
+  cd out/cache/arm64
+  for f in linux initrd.gz; do
+    [[ -f $f ]] || curl -fsSL "https://deb.debian.org/debian/dists/trixie/main/installer-arm64/20250803+deb13u8/images/netboot/debian-installer/arm64/$f" -o "$f"
+  done
+  [[ -f grub.deb ]] || curl -fsSL https://deb.debian.org/debian/pool/main/g/grub2/grub-efi-arm64-bin_2.12-9+deb13u4_arm64.deb -o grub.deb
+  sha256sum -c <<SUM
+d2e8ae88ea1abf550dacab4747ab88d8c1a91b9afbd5d234ee76e664cb5d2e86  grub.deb
+f4a107c98f557563d7129926a2c5314889cc5f1a2561d9a0b4eb916d749e6a1c  initrd.gz
+0c57da85c644612106cba32d3528151c73b752ad72eb0f20b898f677406e5e65  linux
+SUM
+)
+url=https://deb.debian.org/debian/dists/trixie/main/installer-amd64/20250803+deb13u8/images/netboot/debian-installer/amd64
+(
+  cd out/cache
+  for f in linux initrd.gz; do
+    [[ -f $f ]] || curl -fsSL "$url/$f" -o "$f"
+  done
+  sha256sum -c <<SUM
+14159c607ad9762133db41e479dafecde1d6a5fe715a8d65d292a3262e4b6bed  linux
+8931fe75c6fefc90009f833afd6bb52d10e6f30d9723664eeee5f4258a7eabc3  initrd.gz
+SUM
+)
+tmp=$(mktemp -d)
+trap 'rm -rf "$tmp"' EXIT
+mkdir -p "$tmp/tree/boot/grub"
+dpkg-deb -x out/cache/arm64/grub.deb "$tmp/grub"
+echo 'search --file --set=root /bilinux-media
+configfile /boot/grub/grub.cfg' >"$tmp/start.cfg"
+grub-mkstandalone -O arm64-efi -d "$tmp/grub/usr/lib/grub/arm64-efi" -o "$tmp/bootaa64.efi" "boot/grub/grub.cfg=$tmp/start.cfg"
+truncate -s 24M "$tmp/esp"
+mformat -i "$tmp/esp" ::
+/usr/bin/mmd -i "$tmp/esp" ::/EFI ::/EFI/BOOT
+mcopy -i "$tmp/esp" "$tmp/bootaa64.efi" ::/EFI/BOOT/
+touch "$tmp/tree/bilinux-media"
+cp out/bilinux-base.deb "$tmp/"
+lists=(profiles/core.list)
+for flavor in core research; do
+  [[ $flavor == core ]] || lists+=(profiles/research.list)
+  for arch in arm64 amd64; do
+    cache=out/cache/arm64
+    serial=ttyAMA0
+    if [[ $arch == amd64 ]]; then
+      cache=out/cache
+      serial=ttyS0
+    fi
+    cp "$cache/linux" "$tmp/tree/"
+    cat >"$tmp/preseed.cfg" <<DATA
+d-i preseed/early_command string echo bilinux-$flavor-loaded >/dev/$serial || true
+tasksel tasksel/first multiselect standard
+d-i pkgsel/include string $(cat "${lists[@]}" | xargs)
+d-i preseed/late_command string cp /bilinux-base.deb /target/tmp/ && in-target dpkg -i /tmp/bilinux-base.deb
+DATA
+    cp "$cache/initrd.gz" "$tmp/tree/initrd.gz"
+    (
+      cd "$tmp"
+      printf '%s\n' preseed.cfg bilinux-base.deb | cpio -o -H newc | gzip -9 >>tree/initrd.gz
+    )
+    cat >"$tmp/tree/boot/grub/grub.cfg" <<DATA
+set timeout=3
+menuentry "Install bilinux 0.1.0 $flavor (internet required)" {
+  linux /linux console=$serial,115200 console=tty0 --- quiet
+  initrd /initrd.gz
+}
+DATA
+    if [[ $arch == arm64 ]]; then
+      xorriso -as mkisofs -R -J -V BILINUX -e esp.img -no-emul-boot -o "out/bilinux-$flavor-arm64.iso" "$tmp/tree" -graft-points "esp.img=$tmp/esp"
+    else
+      grub-mkrescue -o "out/bilinux-$flavor-amd64.iso" "$tmp/tree"
+    fi
+  done
+done
+(
+  cd out
+  sha256sum bilinux*.iso bilinux-base.deb >SHA256SUMS
+)

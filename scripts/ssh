@@ -1,0 +1,4 @@
+#!/bin/bash
+set -eu
+cd "$(dirname "$0")/.."
+exec ssh -F /dev/null -o ConnectTimeout=10 -o IdentitiesOnly=yes -o UserKnownHostsFile=out/known_hosts -o StrictHostKeyChecking=accept-new -i out/key -p 22391 debian@127.0.0.1 "$@"

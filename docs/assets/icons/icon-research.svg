@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64" role="img">
+  <title>bilinux research</title>
+  <rect width="64" height="64" rx="14" fill="#0b1020"/>
+  <path fill="none" stroke="#b89bff" stroke-width="4" stroke-linejoin="round" d="M22 12H42M26 12V27L13 48Q12 52 17 52H47Q52 52 51 48L38 27V12"/>
+  <path fill="#69f5cd" d="M20 46L26 36H38L44 46Z"/>
+</svg>

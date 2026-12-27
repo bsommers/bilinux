@@ -1,0 +1,11 @@
+#!/bin/bash
+set -euo pipefail
+cd "$(dirname "$0")/.."
+mkdir -p out
+stage=$(mktemp -d)
+trap 'rm -rf "$stage"' EXIT
+cp -r package/. "$stage/"
+mkdir -p "$stage/usr/share/bilinux"
+cp profiles/*.list "$stage/usr/share/bilinux/"
+chmod 755 "$stage" "$stage/DEBIAN"
+dpkg-deb --root-owner-group --build "$stage" out/bilinux-base.deb

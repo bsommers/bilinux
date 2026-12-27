@@ -1,0 +1,10 @@
+/out/
+/.agents/
+/.aws/
+/.codex/
+/BIGMAC.md
+/OM1.md
+__pycache__/
+*.qcow2
+*.iso
+*.key

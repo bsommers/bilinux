@@ -1,0 +1,26 @@
+#!/bin/bash
+set -eu
+cd "$(dirname "$0")/.."
+test_iso() {
+  local flavor=$1 log=out/$1-boot.log
+  shift
+  : >"$log"
+  qemu-system-x86_64 -m 1536 -display none -nic none -serial "file:$log" -cdrom "out/bilinux-$flavor-amd64.iso" "$@" &
+  pid=$!
+  for i in {1..180}; do
+    if grep -q "bilinux-$flavor-loaded" "$log"; then
+      kill "$pid"
+      wait "$pid"
+      echo "$flavor loaded"
+      return 0
+    fi
+    kill -0 "$pid" || return 1
+    sleep 1
+  done
+  kill "$pid"
+  return 1
+}
+test_iso core &
+first=$!
+test_iso research -drive if=pflash,format=raw,readonly=on,file=/usr/share/OVMF/OVMF_CODE_4M.fd -drive if=pflash,format=raw,snapshot=on,file=/usr/share/OVMF/OVMF_VARS_4M.fd
+wait "$first"

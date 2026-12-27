@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="360" viewBox="0 0 1200 360" role="img" aria-labelledby="title">
+  <title id="title">bilinux · Linux for research and development</title>
+  <defs>
+    <linearGradient id="wash">
+      <stop offset="0.5" stop-color="#0b1020"/>
+      <stop offset="1" stop-color="#222047"/>
+    </linearGradient>
+    <pattern id="grid" width="24" height="24" patternUnits="userSpaceOnUse">
+      <circle cx="12" cy="12" r="1.1" fill="#b89bff" opacity=".33"/>
+    </pattern>
+  </defs>
+  <rect width="1200" height="360" fill="url(#wash)"/>
+  <rect x="1032" width="168" height="360" fill="url(#grid)"/>
+  <g fill="none" stroke="#b89bff" opacity=".55" transform="translate(1260 180) rotate(-40)">
+    <ellipse rx="250" ry="36" transform="rotate(0)"/>
+    <ellipse rx="245" ry="42" transform="rotate(6)"/>
+    <ellipse rx="240" ry="48" transform="rotate(12)"/>
+    <ellipse rx="235" ry="54" transform="rotate(18)"/>
+    <ellipse rx="230" ry="60" transform="rotate(24)"/>
+    <ellipse rx="225" ry="66" transform="rotate(30)"/>
+    <ellipse rx="220" ry="72" transform="rotate(36)"/>
+    <ellipse rx="215" ry="78" transform="rotate(42)"/>
+    <ellipse rx="210" ry="84" transform="rotate(48)"/>
+    <ellipse rx="205" ry="90" transform="rotate(54)"/>
+    <ellipse rx="200" ry="96" transform="rotate(60)"/>
+    <ellipse rx="195" ry="102" transform="rotate(66)"/>
+    <ellipse rx="190" ry="108" transform="rotate(72)"/>
+    <ellipse rx="185" ry="114" transform="rotate(78)"/>
+    <ellipse rx="180" ry="120" transform="rotate(84)"/>
+    <ellipse rx="175" ry="126" transform="rotate(90)"/>
+    <ellipse rx="170" ry="132" transform="rotate(96)"/>
+  </g>
+  <circle cx="1088" cy="113" r="5" fill="#69f5cd"/>
+  <circle cx="1175" cy="262" r="8" fill="#b89bff"/>
+  <g transform="translate(37 36) scale(4.5)">
+  <g id="emblem" fill="none" stroke-width="7" stroke-linejoin="round">
+    <path stroke="#69f5cd" d="M14 8V36A17 17 0 1 0 31 19H22"/>
+    <path stroke="#0b1020" stroke-width="11" d="M25 28H42A12 12 0 0 1 54 40"/>
+    <path stroke="#b89bff" d="M25 45V28H42A12.5 12.5 0 0 1 42 53H31"/>
+    <path stroke="#0b1020" stroke-width="11" d="M21 49Q25 53 31 53H38"/>
+    <path stroke="#69f5cd" d="M14 36A17 17 0 0 0 31 53H38"/>
+  </g>
+  </g>
+  <g transform="translate(339 53) scale(1.25)" fill="#f6f8ff" fill-rule="evenodd">
+    <path d="M0 0H25V38A48 48 0 1 1 0 80ZM25 80A23 23 0 1 0 71 80A23 23 0 1 0 25 80Z"/>
+    <path d="M114 34H139V126H114Z"/>
+    <circle cx="126.5" cy="9" r="14" fill="#69f5cd"/>
+    <path d="M160 0H185V94Q185 104 196 104H201V126H192Q160 126 160 94Z"/>
+    <path d="M219 34H244V126H219Z"/>
+    <circle cx="231.5" cy="9" r="14" fill="#b89bff"/>
+    <path d="M264 126V75C264 17 350 17 350 75V126H325V74C325 49 289 49 289 74V126Z"/>
+    <path d="M369 34H394V85C394 110 430 110 430 85V34H455V85C455 143 369 143 369 85Z"/>
+    <path d="M468 34H498L516 60L534 34H564L531 79L565 126H534L516 99L497 126H467L501 79Z"/>
+  </g>
+  <text x="339" y="262" fill="#69f5cd" font-family="DejaVu Sans Mono, monospace" font-size="22" letter-spacing="4">linux for research and development</text>
+</svg>

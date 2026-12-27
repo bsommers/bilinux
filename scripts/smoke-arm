@@ -1,0 +1,15 @@
+#!/bin/bash
+set -eu
+for flavor in core research; do
+  log=$flavor-boot.log
+  qemu-system-aarch64 -machine virt -accel hvf -cpu host -m 2048 -bios /opt/homebrew/share/qemu/edk2-aarch64-code.fd -device virtio-scsi-pci -drive file=bilinux-$flavor-arm64.iso,if=none,format=raw,media=cdrom,readonly=on,id=cd -device scsi-cd,drive=cd -nic none -nographic -monitor none >"$log" 2>&1 &
+  pid=$!
+  for i in {1..90}; do
+    grep -q "bilinux-$flavor-loaded" "$log" && break
+    kill -0 "$pid" || break
+    sleep 1
+  done
+  kill "$pid" || true
+  wait "$pid" || true
+  grep -o "bilinux-$flavor-loaded" "$log"
+done

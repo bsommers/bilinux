@@ -1,0 +1,29 @@
+name: Foundation
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  installers:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - name: Install build and emulation tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            cpio curl dpkg gzip grub-common grub-pc-bin grub-efi-amd64-bin \
+            mtools xorriso python3 qemu-system-x86 seabios ovmf
+      - name: Build both installer profiles on both architectures
+        run: scripts/iso
+      - name: Check packaged inputs and selections
+        run: scripts/check
+      - name: Boot amd64 Core BIOS and Research UEFI
+        run: scripts/smoke

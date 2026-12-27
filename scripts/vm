@@ -1,0 +1,28 @@
+#!/bin/bash
+set -euo pipefail
+cd "$(dirname "$0")/.."
+umask 077
+mkdir -p out/cache
+if [[ ! -e out/vm.qcow2 ]]; then
+  [[ -f out/bilinux-base.deb ]] || scripts/package
+  file=out/cache/base.qcow2
+  [[ -f $file ]] || curl -fLSs https://cloud.debian.org/images/cloud/trixie/20261217-2695/debian-13-generic-amd64-20261217-2695.qcow2 -o "$file"
+  echo "9f1a8c1fbca490070086a4c815400a9e6da6815aabe14cc855f295177feb51b4d24eb88beeafcd8979231f7b0571b03cea264aa4a1c4eb8e18fcbcf8fb953c96  $file" | sha512sum -c -
+  [[ -e out/key ]] || ssh-keygen -q -N '' -t ed25519 -f out/key
+  printf 'instance-id: bilinux-01\nlocal-hostname: bilinux\n' >out/meta
+  cat >out/user <<DATA
+#cloud-config
+ssh_authorized_keys:
+  - $(cat out/key.pub)
+write_files:
+  - path: /opt/bilinux-base.deb
+    encoding: b64
+    content: $(base64 -w0 out/bilinux-base.deb)
+runcmd:
+  - dpkg -i /opt/bilinux-base.deb
+DATA
+  cloud-localds out/seed.iso out/user out/meta
+  qemu-img convert -O qcow2 "$file" out/vm.qcow2
+  qemu-img resize out/vm.qcow2 40G
+fi
+exec qemu-system-x86_64 -name bilinux -machine accel=kvm:tcg -cpu max -smp 2 -m 4096 -display none -serial file:out/console.log -pidfile out/vm.pid -drive file=out/vm.qcow2,if=virtio,format=qcow2 -cdrom out/seed.iso -nic user,model=virtio-net-pci,hostfwd=tcp:127.0.0.1:22391-:22

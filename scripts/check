@@ -1,0 +1,74 @@
+#!/bin/bash
+# Check a completed build, including the architecture-specific Debian inputs.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+export LC_ALL=C
+trap 'echo "Check failed at line $LINENO: $BASH_COMMAND" >&2' ERR
+
+for script in scripts/* package/etc/update-motd.d/*; do
+  [[ -f $script ]] || continue
+  case $(head -n 1 "$script") in
+    '#!'*bash*) bash -n "$script" ;;
+    '#!'*/sh) sh -n "$script" ;;
+    '#!'*python3*) python3 -c 'import sys; compile(sys.stdin.read(), sys.argv[1], "exec")' "$script" <"$script" ;;
+  esac
+done
+scripts/experiment
+awk '
+  !/^[a-z0-9][a-z0-9+.-]+$/ || seen[$0]++ {
+    print FILENAME, FNR, "invalid or duplicate package", $0
+    bad = 1
+  }
+  END { exit bad }
+' profiles/core.list profiles/research.list
+
+# Recompute a fixed set, so omitting a file from the manifest cannot pass.
+(
+  cd out
+  sha256sum bilinux-{core,research}-{amd64,arm64}.iso bilinux-base.deb | diff -u SHA256SUMS -
+)
+tmp=$(mktemp -d)
+trap 'rm -rf "$tmp"' EXIT
+deb=out/bilinux-base.deb
+[[ $(dpkg-deb -f "$deb" Package) == bilinux-base ]]
+[[ $(dpkg-deb -f "$deb" Architecture) == all ]]
+dpkg-deb -x "$deb" "$tmp/root"
+for profile in profiles/*.list; do
+  test -s "$profile"
+  cmp "$profile" "$tmp/root/usr/share/bilinux/${profile##*/}"
+done
+
+lists=(profiles/core.list)
+for flavor in core research; do
+  [[ $flavor == core ]] || lists+=(profiles/research.list)
+  expected=$(cat "${lists[@]}" | paste -sd " " -)
+  for arch in amd64 arm64; do
+    iso=out/bilinux-$flavor-$arch.iso
+    echo "Checking $iso"
+    tree=$tmp/$flavor-$arch
+    mkdir "$tree"
+    xorriso -report_about FAILURE -osirrox on -indev "$iso" \
+      -report_el_torito plain -extract /linux "$tree/linux" \
+      -extract /initrd.gz "$tree/initrd.gz" \
+      -extract /boot/grub/grub.cfg "$tree/grub.cfg" >"$tree/catalog"
+    grep -Eq 'boot img .*UEFI +y ' "$tree/catalog"
+    cache=out/cache/arm64
+    if [[ $arch == amd64 ]]; then
+      grep -Eq 'boot img .*BIOS +y ' "$tree/catalog"
+      cache=out/cache
+    fi
+    cmp "$cache/linux" "$tree/linux"
+    grep -Fq " $flavor (internet required)" "$tree/grub.cfg"
+    # The custom cpio is a separate gzip member after the pristine initrd.
+    size=$(stat -c %s "$cache/initrd.gz")
+    cmp -n "$size" "$cache/initrd.gz" "$tree/initrd.gz"
+    tail -c "+$((size + 1))" "$tree/initrd.gz" | gzip -dc |
+      (cd "$tree" && cpio --quiet -i --no-absolute-filenames preseed.cfg bilinux-base.deb)
+    cmp "$deb" "$tree/bilinux-base.deb"
+    grep -Fq "bilinux-$flavor-loaded" "$tree/preseed.cfg"
+    grep '^d-i pkgsel/include ' "$tree/preseed.cfg" |
+      diff -u <(echo "d-i pkgsel/include string $expected") -
+    grep -Fq 'in-target dpkg -i /tmp/bilinux-base.deb' "$tree/preseed.cfg"
+  done
+done
+echo "All four installer payloads verified."

@@ -1,0 +1,3 @@
+#!/bin/sh
+echo "bilinux 0.1.0 | Bil's Linux | Debian 13 research platform"
+echo "Workstation profiles in /usr/share/bilinux"
