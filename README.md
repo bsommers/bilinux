@@ -1,10 +1,20 @@
 ![bilinux logo and project banner](docs/assets/logo.png)
 
-# bilinux 0.1.0 · Bil's Linux
+# bilinux 0.2.0 · Bil's Linux
 
 A Debian 13 workstation for coding, AI and scientific experiments, available as an experimental network installer for x86-64 and Arm64.
 
-[Install](docs/INSTALL.md) · [Architecture](docs/ARCHITECTURE.md) · [Testing](docs/TESTING.md) · [Contribute](CONTRIBUTING.md) · [Artwork](docs/BRAND.md)
+[Gallery](docs/GALLERY.md) · [Shortcuts](docs/KEYS.md) · [Install](docs/INSTALL.md) · [Architecture](docs/ARCHITECTURE.md) · [Testing](docs/TESTING.md) · [Contribute](CONTRIBUTING.md) · [Artwork](docs/BRAND.md)
+
+## Workstation preview
+
+[![bilinux 0.2.0 running i3 on arm64](docs/screenshots/i3.png)](docs/GALLERY.md)
+
+| [Window Maker](docs/GALLERY.md#window-maker--interference-patterns) | [Enlightenment](docs/GALLERY.md#enlightenment--standard-profile) | [Sway](docs/GALLERY.md#sway--research-checks) |
+| --- | --- | --- |
+| [![Window Maker](docs/screenshots/wmaker.png)](docs/screenshots/wmaker.png) | [![Enlightenment](docs/screenshots/enlightenment.png)](docs/screenshots/enlightenment.png) | [![Sway](docs/screenshots/sway.png)](docs/screenshots/sway.png) |
+
+The [gallery](docs/GALLERY.md) includes the login screen and the code behind the plot. See [virtual display tests](docs/GUI-TESTS.md) for the validation procedure.
 
 ## Why do we need yet another distro?
 
@@ -27,7 +37,7 @@ Four amd64 (x86_64) and arm64 (AArch64) **network installers** use [Debian Insta
 | [Core](profiles/core.list) with Enlightenment, Window Maker, i3 and Sway | `out/bilinux-core-amd64.iso` | `out/bilinux-core-arm64.iso` |
 | Core plus [Research](profiles/research.list) with compilers, scientific Python, R and infrastructure clients | `out/bilinux-research-amd64.iso` | `out/bilinux-research-arm64.iso` |
 
-`out/bilinux-base.deb` installs the login banner and profile files on either architecture. It leaves Debian's OS identity and update sources intact. `out/SHA256SUMS` covers these five artifacts. Never publish the entire out directory. It also holds private VM access keys and writable disks.
+`out/bilinux-base.deb` installs the greeter theme, desktop templates, login banner and profile files on either architecture. It leaves Debian's OS identity and update sources intact. `out/SHA256SUMS` covers these five artifacts. Never publish the entire out directory. It also holds private VM access keys and writable disks.
 
 ## Build and check
 

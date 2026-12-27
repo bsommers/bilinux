@@ -15,16 +15,18 @@ Expect four session launchers, two terminals and LightDM to pass, followed by `a
 
 ## Log in to each session
 
-At the LightDM greeter select a user, choose a session before authenticating and sign in. Save your work before each logout. For the tiling sessions, **Mod** means the modifier selected in the configuration, often the Super key. A host desktop can intercept key combinations, so capture the guest keyboard first.
+At the LightDM greeter choose a session at the upper left, then enter your username and password. See the [screenshots](GALLERY.md) and [keyboard guide](KEYS.md). Save your work before each logout. For the tiling sessions, **Mod** means the modifier selected in the configuration, often the Super key. A host desktop can intercept key combinations, so capture the guest keyboard first.
 
 | Session | First action | Return to the greeter |
 | --- | --- | --- |
-| i3 | Accept the configuration wizard, choose a modifier and press Mod+Enter twice. Check that two terminals tile. | Mod+Shift+E and confirm. |
+| i3 | Press Super+Enter twice. If you see a wizard, check that the account has the packaged configuration. Check that two terminals tile. | Mod+Shift+E and confirm. |
 | Window Maker | Right-click the desktop, open the applications menu and launch a terminal. Minimize and restore it. | Use the session exit command in the root menu. |
 | Enlightenment | Finish the setup wizard. Open the main menu on the desktop, start a terminal and switch virtual desktops. | Choose Log Out from the system menu. |
 | Sway | Press Mod+Enter to start a terminal. Run `foot` and confirm a new tiled window opens. | Run `swaymsg exit` in the terminal. |
 
 If Sway is missing from the greeter, log out and switch to a local text console such as Ctrl+Alt+F3. Sign in as a normal user and run `sway`. Record console success and greeter discovery separately. If startup fails, capture the virtual display model and the first error from `sway -d 2> "$HOME/sway-debug.log"`. Review that log before sharing any excerpt.
+
+Run the [virtual display probes](GUI-TESTS.md) to distinguish launcher failures from greeter problems.
 
 ## Record the outcome
 

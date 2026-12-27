@@ -36,6 +36,12 @@ deb=out/bilinux-base.deb
 dpkg-deb -x "$deb" "$tmp/root"
 cmp assets/ridgeline.png "$tmp/root/usr/share/backgrounds/bilinux/ridgeline.png"
 cmp assets/logo.svg "$tmp/root/usr/share/icons/hicolor/scalable/apps/bilinux.svg"
+for file in etc/skel/.config/{i3/config,sway/config,foot/foot.ini} etc/skel/.Xresources usr/bin/bilinux-desktop usr/share/lightdm/{lightdm,lightdm-gtk-greeter}.conf.d/70-bilinux.conf; do
+  cmp "package/$file" "$tmp/root/$file"
+done
+test -x "$tmp/root/usr/bin/bilinux-desktop"
+cmp package/usr/share/bilinux/status.conf "$tmp/root/usr/share/bilinux/status.conf"
+test "$(dpkg-deb -f "$deb" Version)" = "$(awk '/^Version:/ {print $2}' package/DEBIAN/control)"
 for profile in profiles/*.list; do
   test -s "$profile"
   cmp "$profile" "$tmp/root/usr/share/bilinux/${profile##*/}"
@@ -72,6 +78,7 @@ for flavor in core research; do
     grep '^d-i pkgsel/include ' "$tree/preseed.cfg" |
       diff -u <(echo "d-i pkgsel/include string $expected") -
     grep -Fq 'in-target dpkg -i /tmp/bilinux-base.deb' "$tree/preseed.cfg"
+    grep -Fq "/usr/bin/bilinux-desktop" "$tree/preseed.cfg"
   done
 done
 echo "All four installer payloads verified."

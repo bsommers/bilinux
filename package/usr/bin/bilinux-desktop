@@ -1,0 +1,14 @@
+#!/bin/sh
+# Seed the first installer account and opt-in existing accounts as themselves.
+set -eu
+[ "$(id -u)" != 0 ] || { echo "Run as the desktop user" >&2; exit 1; }
+cd /etc/skel
+for file in .Xresources .config/i3/config .config/sway/config .config/foot/foot.ini; do
+    [ -f "$file" ] || continue
+    dest="$HOME/$file"
+    if [ ! -e "$dest" ] && [ ! -L "$dest" ]; then
+        mkdir -p "$(dirname "$dest")"
+        cp -n "$file" "$dest"
+        echo "Added $file"
+    fi
+done

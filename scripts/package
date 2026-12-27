@@ -9,5 +9,8 @@ mkdir -p "$stage/usr/share/bilinux"
 cp profiles/*.list "$stage/usr/share/bilinux/"
 install -Dm644 assets/ridgeline.png "$stage/usr/share/backgrounds/bilinux/ridgeline.png"
 install -Dm644 assets/logo.svg "$stage/usr/share/icons/hicolor/scalable/apps/bilinux.svg"
+find "$stage" -type d -exec chmod 755 {} +
+find "$stage" -type f -exec chmod go-w {} +
+(cd "$stage" && find etc/skel -type f -printf "/%p\n" | sort >DEBIAN/conffiles)
 chmod 755 "$stage" "$stage/DEBIAN"
 dpkg-deb --root-owner-group --build "$stage" out/bilinux-base.deb

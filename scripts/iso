@@ -54,7 +54,7 @@ for flavor in core research; do
 d-i preseed/early_command string echo bilinux-$flavor-loaded >/dev/$serial || true
 tasksel tasksel/first multiselect standard
 d-i pkgsel/include string $(cat "${lists[@]}" | xargs)
-d-i preseed/late_command string cp /bilinux-base.deb /target/tmp/ && in-target dpkg -i /tmp/bilinux-base.deb
+d-i preseed/late_command string cp /bilinux-base.deb /target/tmp/ && in-target dpkg -i /tmp/bilinux-base.deb && { user=\$(debconf-get passwd/username); [ -z "\$user" ] || in-target runuser -u "\$user" -- /usr/bin/bilinux-desktop; }
 DATA
     cp "$cache/initrd.gz" "$tmp/tree/initrd.gz"
     (
@@ -63,7 +63,7 @@ DATA
     )
     cat >"$tmp/tree/boot/grub/grub.cfg" <<DATA
 set timeout=3
-menuentry "Install bilinux 0.1.0 $flavor (internet required)" {
+menuentry "Install bilinux 0.2.0 $flavor (internet required)" {
   linux /linux console=$serial,115200 console=tty0 --- quiet
   initrd /initrd.gz
 }

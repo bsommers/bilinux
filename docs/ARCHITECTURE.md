@@ -50,3 +50,9 @@ The cloud route starts from a Debian generic image. The first launch creates a k
 Boot input hashes constrain what enters the image. Host GRUB versions, creation times and mirror contents may vary. Record the source revision, build tool versions, ISO digest, installed package versions, dataset digest and hardware with each experiment. Repeat measurements after a kernel or driver change.
 
 Keep the entire `out/` directory local. It can contain machine keys, logs, caches and writable disks alongside distributable artifacts. Prepare releases from an explicit list of reviewed files. See [contribution guidance](../CONTRIBUTING.md) for evidence to include in reviews.
+
+## First login and upgrades
+
+The Debian installer creates its first user before the package is installed. The final installation command therefore runs `bilinux-desktop` under that user's identity. New accounts receive the same files through `/etc/skel`. Existing users can run the helper explicitly to fill gaps without replacing existing paths. It handles the four files listed in [the keyboard guide](KEYS.md). Review custom XDG paths before running it.
+
+LightDM reads the vendor configuration in `/usr/share/lightdm`. Put local greeter overrides under `/etc/lightdm`. The package selects i3 for new sessions. Window Maker and Enlightenment retain their native configuration and first-run behavior. The bar in i3 and Sway reads `/usr/share/bilinux/status.conf`.

@@ -1,0 +1,29 @@
+! bilinux xterm defaults
+XTerm*faceName: DejaVu Sans Mono
+XTerm*faceSize: 11
+XTerm*internalBorder: 10
+XTerm*saveLines: 10000
+XTerm*scrollBar: false
+XTerm*scrollTtyOutput: false
+XTerm*scrollKey: true
+XTerm*background: #0b1020
+XTerm*foreground: #f6f8ff
+XTerm*cursorColor: #69f5cd
+XTerm*highlightColor: #b89bff
+XTerm*highlightTextColor: #0b1020
+XTerm*color0: #16203a
+XTerm*color1: #ff8499
+XTerm*color2: #69f5cd
+XTerm*color3: #f9cc84
+XTerm*color4: #83bdff
+XTerm*color5: #b89bff
+XTerm*color6: #74dfff
+XTerm*color7: #d0d9f2
+XTerm*color8: #7885a6
+XTerm*color9: #ffa0b0
+XTerm*color10: #a1ffe2
+XTerm*color11: #ffe0ad
+XTerm*color12: #b2d5ff
+XTerm*color13: #d4c1ff
+XTerm*color14: #aff3ff
+XTerm*color15: #f6f8ff
