@@ -86,3 +86,7 @@ Expect `32`, the sum of 4, 10 and 18. If execution is denied on a temporary file
 ```
 
 Keep the input and source files with those records. When repeating a run on another machine, execute `sha256sum -c /path/to/source.sha256` from the checkout root with the actual record path. Resolve a source mismatch before comparing predictions.
+
+## 6. Train the same model with PyTorch
+
+Run `scripts/check-notebook` on a Research guest. The [notebook guide](NOTEBOOK.md) covers training, graphing, a second implementation in Julia and saving a comparison record. It also explains why the loss stops above zero.

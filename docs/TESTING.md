@@ -21,3 +21,9 @@ The Foundation workflow runs these steps on pushes and pull requests. It does no
 On Apple Silicon, copy `scripts/smoke-arm` and the two arm64 ISOs into the same scratch folder, change to that folder, and run `bash smoke-arm`. It expects Homebrew QEMU and HVF. Confirm both markers and retain the firmware version with the test results.
 
 Before a release, install each profile on each architecture using a blank virtual disk. Follow [the VM lab](../VM.md). Remove the ISO, reboot, and verify the package version, installed profiles, desktop sessions and [workloads](../PACKAGES.md). Record firmware, image hash, package versions and failures. Boot markers only establish that the installer read the early command.
+
+## Handbook and example checks
+
+Run `scripts/check-docs` and `scripts/check-examples` from the checkout root without building media. The first checks local Markdown links, simple heading anchors and shell block syntax. The second compiles the Python examples and notebook code cells, and rejects saved execution output. Both run inside `scripts/check` in Foundation CI. They leave external URLs and live scientific dependencies unchecked.
+
+For an execution test run `scripts/check-notebook` as a normal user in a Research guest. It launches a local kernel, executes trusted source and checks for a plot and known predictions. See [the walkthrough](NOTEBOOK.md). Avoid running it on an unreviewed checkout.

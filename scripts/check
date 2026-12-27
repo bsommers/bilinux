@@ -15,6 +15,7 @@ for script in scripts/* package/etc/update-motd.d/*; do
 done
 scripts/experiment
 scripts/check-docs
+scripts/check-examples
 scripts/check-workstation --self-test
 awk '
   !/^[a-z0-9][a-z0-9+.-]+$/ || seen[$0]++ {

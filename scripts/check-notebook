@@ -1,0 +1,32 @@
+#!/usr/bin/python3
+"""Execute the trusted example in a fresh kernel and verify the graph and values."""
+import json
+from pathlib import Path
+import shutil
+import subprocess
+import tempfile
+
+import nbformat
+from nbclient import NotebookClient
+
+root = Path(__file__).resolve().parents[1]
+example = root / "examples" / "regression"
+with tempfile.TemporaryDirectory(prefix="bilinux-notebook-") as tmp:
+    for name in ("train.py", "fit.ipynb"):
+        shutil.copyfile(example / name, Path(tmp, name))
+    model = json.loads(subprocess.check_output(
+        ["/usr/bin/python3", "-I", "train.py"], cwd=tmp, text=True))
+    if [round(n, 8) for n in model["predictions"]] != [10.4, 12.2]:
+        raise SystemExit("Unexpected baseline predictions")
+    notebook = nbformat.read(Path(tmp, "fit.ipynb"), as_version=4)
+    nbformat.validate(notebook)
+    client = NotebookClient(notebook, kernel_name="python3", timeout=120,
+                            resources={"metadata": {"path": tmp}})
+    client.execute()
+    outputs = [out for cell in notebook.cells for out in cell.get("outputs", [])]
+    if not any(out.get("data", {}).get("image/png") for out in outputs):
+        raise SystemExit("Missing notebook plot")
+    if not any("Baseline [10.4, 12.2]" in out.get("text", "") for out in outputs):
+        raise SystemExit("Notebook baseline did not match")
+    print(json.dumps(model, indent=2))
+    print("PASS notebook plot and CPU predictions")

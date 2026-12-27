@@ -12,6 +12,8 @@ A Debian 13 workstation for coding, AI and scientific experiments, available as 
 
 Try `python3 scripts/experiment` from this checkout with Python 3.10 or newer. Expect predictions of **10.4** and **12.2**. To install a desktop, start with the [VM guide](docs/INSTALL.md). Choose Core for the desktop or Research for compilers, notebooks and scientific libraries.
 
+**0.3.0 in development** · [Train a CPU model in JupyterLab](docs/NOTEBOOK.md) and check its predictions against Python, R or Julia. The published workstation remains 0.2.0.
+
 ## Workstation preview
 
 [![bilinux 0.2.0 running i3 on arm64](docs/screenshots/i3.png)](docs/GALLERY.md)

@@ -10,7 +10,7 @@ For a first trial, run the Python example before building images. For an install
 | 2 | Which edition do I need? | [Getting started](GETTING_STARTED.md) and [package inventory](../PACKAGES.md) |
 | 3 | How do I build and install it? | [Installation and troubleshooting](INSTALL.md) |
 | 4 | How do I work here? | [User manual](USER.md), [shortcuts](KEYS.md) and [session walkthroughs](WORKSTATION.md) |
-| 5 | How do I reproduce a result? | [Worked examples](EXAMPLES.md) and [research acceptance](RESEARCH.md) |
+| 5 | How do I reproduce a result? | [Worked examples](EXAMPLES.md), [PyTorch notebook](NOTEBOOK.md) and [research acceptance](RESEARCH.md) |
 | 6 | How do I maintain or recover a machine? | [System administration](SYSTEM.md) and [virtual machines](../VM.md) |
 | 7 | How does the distribution fit together? | [Architecture](ARCHITECTURE.md) and [base selection](../BASES.md) |
 | 8 | Can I trust a build or contribute a fix? | [Build checks](TESTING.md), [desktop probes](GUI-TESTS.md), [artwork](BRAND.md) and [contributing](../CONTRIBUTING.md) |
