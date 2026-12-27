@@ -6,6 +6,12 @@ A Debian 13 workstation for coding, AI and scientific experiments, available as 
 
 [Gallery](docs/GALLERY.md) · [Shortcuts](docs/KEYS.md) · [Install](docs/INSTALL.md) · [Architecture](docs/ARCHITECTURE.md) · [Testing](docs/TESTING.md) · [Contribute](CONTRIBUTING.md) · [Artwork](docs/BRAND.md)
 
+## Getting started
+
+[Handbook](docs/README.md) · [Purpose](docs/PURPOSE.md) · [First session](docs/GETTING_STARTED.md) · [User manual](docs/USER.md) · [System administration](docs/SYSTEM.md) · [Examples](docs/EXAMPLES.md)
+
+Try `python3 scripts/experiment` from this checkout with Python 3.10 or newer. Expect predictions of **10.4** and **12.2**. To install a desktop, start with the [VM guide](docs/INSTALL.md). Choose Core for the desktop or Research for compilers, notebooks and scientific libraries.
+
 ## Workstation preview
 
 [![bilinux 0.2.0 running i3 on arm64](docs/screenshots/i3.png)](docs/GALLERY.md)
@@ -45,7 +51,7 @@ On an amd64 Debian-family host use Bash, curl, dpkg, cpio, gzip, grub-common, gr
 
 ```bash
 scripts/iso
-(cd out && sha256sum -c SHA256SUMS)
+scripts/check
 scripts/smoke   # qemu-system-x86 and ovmf
 ```
 
@@ -59,7 +65,7 @@ scripts/ssh 'python3 -' < scripts/experiment
 scripts/ssh 'sudo poweroff'
 ```
 
-The small linear regression should predict 10.4 and 12.2. This tests Python and SSH. Full desktop, GPU and research acceptance tests remain open.
+The small linear regression should predict 10.4 and 12.2. This tests Python and SSH. See [test results](docs/TEST_RESULTS.md) for the scope of desktop and research testing.
 
 ## Delivery plan
 
@@ -73,8 +79,9 @@ The small linear regression should predict 10.4 and 12.2. This tests Python and 
 
 ## Lab results
 
-Both profiles reached the installer under KVM with BIOS and on Apple Silicon under HVF with UEFI. Research passed UEFI under local x86 emulation but stalled on one KVM host. Separate Debian cloud guests running bilinux-base on each architecture produced the same regression predictions using Python 3.13.5.
+Core installed on blank amd64 and arm64 VM disks and booted to LightDM. Both lab guests passed interactive i3 login and four virtual display tests. [Test evidence and limitations](docs/TEST_RESULTS.md) distinguishes installer probes, disk installs and desktop checks.
 
 ## Desktop artwork
+
 
 ![Ridgeline, a mint moon above violet contour mountains](assets/ridgeline.png)

@@ -1,0 +1,34 @@
+#!/usr/bin/env python3
+"""Check repository-relative Markdown links, simple heading anchors and Bash syntax."""
+import re
+import subprocess
+import sys
+from pathlib import Path
+from urllib.parse import unquote, urlsplit
+
+root = Path(__file__).resolve().parents[1]
+docs = [root / name for name in ("README.md", "BASES.md", "PACKAGES.md", "CONTRIBUTING.md", "VM.md")]
+docs += sorted((root / "docs").rglob("*.md"))
+errors = []
+for doc in docs:
+    source = doc.read_text()
+    for block in re.finditer(r"^```(bash|sh)\n(.*?)^```", source, re.M | re.S):
+        result = subprocess.run([block[1], "-n"], input=block[2], text=True, capture_output=True)
+        if result.returncode:
+            errors.append(f"{doc.name}: {result.stderr}")
+    prose = re.sub(r"^```.*?^```", "", source, flags=re.M | re.S)
+    for link in re.findall(r"\]\(([^)\s]+)\)", prose):
+        url = urlsplit(link)
+        if url.scheme or url.netloc:
+            continue
+        target = (doc.parent / unquote(url.path)).resolve() if url.path else doc
+        if not target.is_relative_to(root) or not target.exists():
+            errors.append(f"{doc.name}: missing {link}")
+        elif url.fragment and target.suffix == ".md":
+            headings = re.findall(r"^#+ (.+)$", target.read_text(), re.M)
+            ids = {re.sub(r"[^\w -]", "", h.lower()).replace(" ", "-") for h in headings}
+            if unquote(url.fragment) not in ids:
+                errors.append(f"{doc.name}: unknown anchor {link}")
+if errors:
+    sys.exit("\n".join(errors))
+print(f"Checked links and shell syntax in {len(docs)} documents")
