@@ -1,0 +1,55 @@
+#!/bin/bash
+set -euo pipefail
+umask 077
+if [[ $# != 2 || ! $1 =~ ^(install|verify)$ || ! $2 =~ ^(julia|goose)$ ]]; then
+    echo "usage: bilinux-tools install|verify julia|goose" >&2
+    exit 2
+fi
+if (( EUID == 0 )); then echo "Run as a regular user" >&2; exit 1; fi
+tool=$2
+arch=$(uname -m)
+case $tool/$arch in
+    julia/x86_64) platform=x64; hash=3e43b510e4174d2cf711d181eeb6980f87116224eac9d8c9a0ec21d6ec8acad1 ;;
+    julia/aarch64) platform=aarch64; hash=eba63bd364782ad96fe27444ca9ae2b04f5d09d0fb81dd750404c5176929a21d ;;
+    goose/x86_64) hash=a0a1f491f9adf74ed78ba81c0b75465aac3d7ff41dade4ff38c818336ad36b00 ;;
+    goose/aarch64) hash=a07eded07570c758fa02942dadbdb86a2496c9361fad800a51eeae352fe657e3 ;;
+    *) echo "Unsupported architecture: $arch" >&2; exit 1 ;;
+esac
+if [[ $tool == julia ]]; then
+    version=1.13.5
+    url="https://julialang-s3.julialang.org/bin/linux/$platform/${version%.*}/julia-$version-linux-$arch.tar.gz"
+    exe=bin/julia
+else
+    version=1.64.0
+    url="https://github.com/aaif-goose/goose/releases/download/v$version/goose-$arch-unknown-linux-gnu.tar.gz"
+    exe=goose
+fi
+root=$HOME/.local/share/bilinux/tools
+dest=$root/$tool-$version-$arch
+link=$HOME/.local/bin/$tool
+mkdir -p "$root"
+tmp=$(mktemp -d "$root/.stage.XXXXXXXX")
+trap 'rm -rf "$tmp"' EXIT
+if [[ $1 == install && ! -e $dest ]]; then
+    mkdir -p "$HOME/.local/bin" "$tmp/new"
+    curl --proto '=https' --proto-redir '=https' -fsSL --retry 2 "$url" -o "$tmp/new/archive"
+    (cd "$tmp/new" && echo "$hash  archive" | sha256sum -c -)
+    mkdir "$tmp/new/tree"
+    tar -xzf "$tmp/new/archive" --strip-components=1 -C "$tmp/new/tree"
+    test -x "$tmp/new/tree/$exe"
+    mv -T "$tmp/new" "$dest"
+else
+    (cd "$dest" && echo "$hash  archive" | sha256sum -c -)
+    mkdir "$tmp/reference"
+    tar -xzf "$dest/archive" --strip-components=1 -C "$tmp/reference"
+    diff --no-dereference -qr "$tmp/reference" "$dest/tree"
+fi
+target=$dest/tree/$exe
+if [[ $1 == install && ! -L $link && ! -e $link ]]; then
+    ln -s "$target" "$link"
+fi
+if [[ ! -x $target || $(readlink "$link") != "$target" ]]; then
+    echo "Expected $link to point to $target. Check for a conflicting installation." >&2
+    exit 1
+fi
+echo "$tool $version verified at $link"

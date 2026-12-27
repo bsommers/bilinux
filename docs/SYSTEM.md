@@ -1,4 +1,4 @@
-# Operating bilinux 0.2.0
+# Operating bilinux 0.3.0
 
 Use this guide after [installation](INSTALL.md). Commands run in Bash inside the Debian 13 guest unless a section explicitly names the host. Keep an administrative console available during upgrades. A successful SSH connection alone cannot confirm a working graphical login.
 
@@ -80,7 +80,7 @@ sudo apt-get --simulate upgrade
 
 Run `sudo apt-get upgrade` after review. Inspect packages kept back with `apt-cache policy PACKAGE` and review `sudo apt-get --simulate dist-upgrade` separately for dependency changes. Reboot after a kernel change, check `uname -r`, then repeat the [workstation](WORKSTATION.md) and appropriate [research](RESEARCH.md) tests. Keep the previous working kernel until the new one passes.
 
-bilinux 0.2.0 ships a local package. From a directory containing a reviewed `bilinux-base.deb` built from your chosen revision, inspect the metadata and contents before installing it.
+bilinux 0.3.0 ships a local package. From a directory containing a reviewed `bilinux-base.deb` built from your chosen revision, inspect the metadata and contents before installing it.
 
 ```bash
 dpkg-deb -f ./bilinux-base.deb Package Version Architecture

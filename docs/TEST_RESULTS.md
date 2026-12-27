@@ -30,7 +30,7 @@ For new reports include the edition, commit, ISO hash, boot method, VM resources
 
 Source [fea3173](https://github.com/bsommers/bilinux/commit/fea3173) · [Foundation CI](https://github.com/bsommers/bilinux/actions/runs/52061332473) · [Repeat the notebook](NOTEBOOK.md)
 
-Both existing Debian 13 lab guests ran bilinux-base 0.2.0 with the Research additions. The amd64 guest was promoted from Core with APT after a powered-off snapshot. These were package-level tests on persistent guests. The full Research ISO installation remains open.
+Both existing Debian 13 lab guests ran bilinux-base 0.2.0 with the Research additions. The amd64 guest was promoted from Core with APT after a powered-off snapshot. These were package-level tests on persistent guests. See the release results for separate installation checks.
 
 | Evidence | amd64 KVM | arm64 HVF |
 | --- | --- | --- |

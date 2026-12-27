@@ -2,7 +2,7 @@
 
 [Handbook](README.md) · [Research checks](RESEARCH.md) · [System administration](SYSTEM.md)
 
-Run these from the repository root as an ordinary user. Example 1 works on a build host or guest with Python 3.10 or newer. The other examples use the Research profile. Run `pwd` and `ls scripts examples` if a file is missing. Installing the base package does not copy this repository into your home directory.
+Run these from the repository root as an ordinary user. Example 1 works on a build host or guest with Python 3.10 or newer. The other examples use the Research profile. Run `pwd` and `ls scripts examples` if a file is missing. For the installed copies in 0.3.0, see [first run](RELEASE-0.3.0.md#first-run).
 
 ## 1. Reproduce a prediction on two machines
 

@@ -1,0 +1,115 @@
+#!/usr/bin/python3
+"""Record and compare a Debian experiment environment without network access."""
+import argparse
+import difflib
+import hashlib
+import json
+import os
+from pathlib import Path
+import platform
+import subprocess
+import sys
+
+PROFILES = ("core", "research")
+LISTS = Path(__file__).resolve().parents[1] / "share/bilinux"
+if LISTS.parent.parent.parent.name == "package" and not (LISTS / "core.list").is_file():
+    # Support running the checked-out program before building the package.
+    LISTS = Path(__file__).resolve().parents[3] / "profiles"
+
+
+def query(*args):
+    return subprocess.check_output(args, text=True, env=dict(os.environ, LC_ALL="C")).strip()
+
+
+def installed():
+    fields = r"${Package}\t${Architecture}\t${Version}\t${db:Status-Status}\n"
+    packages = {}
+    for line in query("/usr/bin/dpkg-query", "-W", "-f=" + fields).splitlines():
+        name, arch, version, state = line.split("\t")
+        if state == "installed":
+            packages[f"{name}:{arch}"] = version
+    if not packages:
+        raise ValueError("no installed Debian packages found")
+    return packages
+
+
+def fingerprint(root, relative):
+    if not isinstance(relative, str) or Path(relative).is_absolute() or ".." in Path(relative).parts:
+        raise ValueError("expected relative input paths below the manifest directory")
+    path = (root / relative).resolve()
+    if not path.is_relative_to(root) or not path.is_file():
+        raise ValueError(f"missing or unsafe input: {relative!r}")
+    with path.open("rb") as stream:
+        return hashlib.file_digest(stream, "sha256").hexdigest()
+
+
+def snapshot(root, profile, inputs):
+    if profile not in PROFILES:
+        raise ValueError("unknown profile")
+    selected = (LISTS / "core.list").read_text().split()
+    if profile == "research":
+        selected.extend((LISTS / "research.list").read_text().split())
+    arch = query("/usr/bin/dpkg", "--print-architecture")
+    packages = installed()
+    missing = sorted(name for name in selected
+                     if f"{name}:{arch}" not in packages and f"{name}:all" not in packages)
+    if missing:
+        print("Missing profile packages:", ", ".join(missing), file=sys.stderr)
+    return {
+        "format": "bilinux-lock-v1",
+        "architecture": arch,
+        "kernel": platform.release(),
+        "profile": profile,
+        "requested": sorted(selected),
+        "missing": missing,
+        "packages": packages,
+        "inputs": {name: fingerprint(root, name) for name in inputs},
+    }
+
+
+def render(data):
+    return json.dumps(data, sort_keys=True, indent=2, allow_nan=False) + "\n"
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    actions = parser.add_subparsers(dest="action", required=True)
+    capture = actions.add_parser("capture")
+    capture.add_argument("manifest", type=Path)
+    capture.add_argument("--profile", choices=PROFILES, default="research")
+    capture.add_argument("--input", action="append", default=[], type=Path)
+    actions.add_parser("verify").add_argument("manifest", type=Path)
+    args = parser.parse_args()
+    root = args.manifest.parent.resolve()
+    if args.action == "capture":
+        paths = [str(path.absolute().relative_to(root)) for path in args.input]
+        data = snapshot(root, args.profile, paths)
+        with open(args.manifest, "x", encoding="utf-8", opener=private_file) as out:
+            out.write(render(data))
+        print(f"Recorded {len(data['packages'])} packages and {len(data['inputs'])} inputs")
+        return 0
+
+    saved = json.loads(args.manifest.read_text(encoding="utf-8"))
+    if (not isinstance(saved, dict) or saved.get("format") != "bilinux-lock-v1"
+            or not isinstance(saved.get("inputs"), dict) or saved.get("profile") not in PROFILES):
+        raise ValueError("invalid bilinux-lock manifest")
+    actual = snapshot(root, saved["profile"], saved["inputs"])
+    before, after = render(saved), render(actual)
+    if before != after:
+        sys.stdout.writelines(difflib.unified_diff(before.splitlines(True), after.splitlines(True),
+                                                  "recorded", "current", n=1))
+        return 1
+    print("Environment and inputs match the recorded manifest")
+    return 0
+
+
+def private_file(path, flags):
+    return os.open(path, flags, 0o600)
+
+
+if __name__ == "__main__":
+    try:
+        sys.exit(main())
+    except (ValueError, OSError, subprocess.CalledProcessError) as error:
+        print(f"bilinux-lock: {error}", file=sys.stderr)
+        sys.exit(2)

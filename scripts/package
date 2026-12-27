@@ -6,7 +6,15 @@ stage=$(mktemp -d)
 trap 'rm -rf "$stage"' EXIT
 cp -r package/. "$stage/"
 mkdir -p "$stage/usr/share/bilinux"
-cp profiles/*.list "$stage/usr/share/bilinux/"
+share="$stage/usr/share/bilinux"
+cp profiles/*.list "$share/"
+# Ship only the reviewed examples, even if the checkout contains generated output.
+for file in examples/{digits,waves}.py examples/regression/{train.py,fit.ipynb,reference.jl}; do
+  install -Dm644 "$file" "$share/$file"
+done
+for file in scripts/{experiment,check-research,check-notebook}; do
+  install -Dm755 "$file" "$share/$file"
+done
 install -Dm644 assets/ridgeline.png "$stage/usr/share/backgrounds/bilinux/ridgeline.png"
 install -Dm644 assets/logo.svg "$stage/usr/share/icons/hicolor/scalable/apps/bilinux.svg"
 find "$stage" -type d -exec chmod 755 {} +

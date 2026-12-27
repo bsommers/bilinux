@@ -31,3 +31,10 @@ flowchart LR
 Workstation owns the Core list and session tests. Research owns the additive list and workload tests. Both use the same base package and installer builder. Rebuild both profiles after Core changes. Serialize APT transactions within each guest, and use separate disks for destructive installer tests. Keep agent credentials, experiment data and machine-specific VM settings outside public artifacts.
 
 Record the commit, image digest, architecture, firmware, package versions, commands and failures for each run. If dependency resolution changes, capture the APT transaction and rerun on a fresh guest before changing the supported baseline.
+
+## Milestones
+
+- **0.2.0** established the graphical workstation and dual-architecture VM lab.
+- **0.3.0** delivers the [Research workstation](RELEASE-0.3.0.md), packaged CPU exercises, environment comparison and optional Julia and Goose installation.
+- **0.4.0** targets infrastructure qualification. Test a rootless build and run, separate Docker and containerd hosts, and a version-matched Kubernetes lab with restricted K9s access. Current version checks establish client presence only.
+- Live media, hardware acceleration, recovery drills and signed distribution remain separate release work.

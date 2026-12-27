@@ -27,3 +27,9 @@ Before a release, install each profile on each architecture using a blank virtua
 Run `scripts/check-docs` and `scripts/check-examples` from the checkout root without building media. The first checks local Markdown links, simple heading anchors and shell block syntax. The second compiles the Python examples and notebook code cells, and rejects saved execution output. Both run inside `scripts/check` in Foundation CI. They leave external URLs and live scientific dependencies unchecked.
 
 For an execution test run `scripts/check-notebook` as a normal user in a Research guest. It launches a local kernel, executes trusted source and checks for a plot and known predictions. See [the walkthrough](NOTEBOOK.md). Avoid running it on an unreviewed checkout.
+
+## Research release checks
+
+`python3 -m unittest discover -s tests -v` exercises manifest drift, invalid paths, portability, archive corruption, installation conflicts and file changes. Optional tool tests use a temporary home and small test archives. The fixture contains no vendor executable and makes no network requests. Run these checks as a normal user.
+
+For each installed Research guest, run [the packaged first-run sequence](RELEASE-0.3.0.md#first-run), then `bilinux-lab check` and repeat verification. Test the [optional tools](TOOLS.md) separately with an empty user tool directory. Validate their version output before trying the Julia reference. A Goose version check needs no provider or credentials.

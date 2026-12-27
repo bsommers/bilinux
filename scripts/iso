@@ -2,6 +2,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 scripts/package
+version=$(dpkg-deb -f out/bilinux-base.deb Version)
 mkdir -p out/cache/arm64
 (
   cd out/cache/arm64
@@ -63,7 +64,7 @@ DATA
     )
     cat >"$tmp/tree/boot/grub/grub.cfg" <<DATA
 set timeout=3
-menuentry "Install bilinux 0.2.0 $flavor (internet required)" {
+menuentry "Install bilinux $version $flavor (internet required)" {
   linux /linux console=$serial,115200 console=tty0 --- quiet
   initrd /initrd.gz
 }

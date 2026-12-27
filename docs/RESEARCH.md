@@ -1,5 +1,7 @@
 # Research workload acceptance
 
+On 0.3.0 Research run `bilinux-lab check` as an ordinary user to run all probes below, the notebook and the [digits classifier](DIGITS.md) directly from the installed package. Record [an environment manifest](LOCK.md) before changing dependencies.
+
 For a single end-to-end training run, follow the [PyTorch notebook walkthrough](NOTEBOOK.md). For the full profile, continue below.
 
 After installing the Research profile, run these commands as an ordinary user from the source checkout. The script also needs its sibling `scripts/experiment`. Use a writable temporary directory that permits executing compiled programs.

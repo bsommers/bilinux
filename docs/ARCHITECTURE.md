@@ -1,6 +1,6 @@
 # How bilinux is assembled
 
-bilinux combines Debian 13 with two shared package lists and one small architecture-independent Debian package. Debian supplies the kernel, installer, repositories and OS identification. bilinux 0.2.0 controls package selection, boot menus, login defaults, desktop templates, shared artwork and verification scripts. See [system operations](SYSTEM.md) for the installed system lifecycle.
+bilinux combines Debian 13 with two shared package lists and one small architecture-independent Debian package. Debian supplies the kernel, installer, repositories and OS identification. bilinux 0.3.0 controls package selection, boot menus, login defaults, desktop templates, shared artwork and verification scripts. See [system operations](SYSTEM.md) for the installed system lifecycle.
 
 ```mermaid
 flowchart TD
@@ -81,3 +81,20 @@ Keep the entire `out/` directory local. It can contain machine keys, logs, cache
 The Debian installer creates its first user before the package is installed. The final installation command therefore runs `bilinux-desktop` under that user's identity. New accounts receive the same files through `/etc/skel`. Existing users can run the helper explicitly to fill gaps without replacing existing paths. It handles the four files listed in [the keyboard guide](KEYS.md). Review custom XDG paths before running it.
 
 LightDM reads the vendor configuration in `/usr/share/lightdm`. Put local greeter overrides under `/etc/lightdm`. The package selects i3 for new sessions. Window Maker and Enlightenment retain their native configuration and first-run behavior. The bar in i3 and Sway reads `/usr/share/bilinux/status.conf`.
+
+## Research lifecycle
+
+```mermaid
+flowchart LR
+    DEB[bilinux-base] --> E[Read-only example sources]
+    E -->|bilinux-lab init| P[Editable project]
+    E -->|bilinux-lab check| T[Disposable notebook kernel and CPU tests]
+    A[Debian packages and kernel] --> L[bilinux-lock]
+    P -->|selected inputs| L
+    L --> M[Private comparison manifest]
+    U[Upstream archives] -->|bilinux-tools install| B[Per-user Julia or Goose]
+```
+
+The [package builder](../scripts/package) explicitly lists the files it takes from the example and test directories. Both editions carry the same files under `/usr/share/bilinux`. The Research list installs their runtime dependencies, including the notebook kernel and headless execution libraries. The acceptance command tests packaged sources so local changes in an editable project do not change its baseline.
+
+`bilinux-lock` compares the Debian environment and named files. It leaves installation to APT and does not inspect language-specific caches or tool archives. `bilinux-tools` keeps third-party releases under a regular user's home directory. Verify these separately with [the tool guide](TOOLS.md).

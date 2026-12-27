@@ -1,6 +1,6 @@
 ![bilinux logo and project banner](docs/assets/logo.png)
 
-# bilinux 0.2.0 · Bil's Linux
+# bilinux 0.3.0 · Bil's Linux
 
 A Debian 13 workstation for coding, AI and scientific experiments, available as an experimental network installer for x86-64 and Arm64.
 
@@ -12,7 +12,21 @@ A Debian 13 workstation for coding, AI and scientific experiments, available as 
 
 Try `python3 scripts/experiment` from this checkout with Python 3.10 or newer. Expect predictions of **10.4** and **12.2**. To install a desktop, start with the [VM guide](docs/INSTALL.md). Choose Core for the desktop or Research for compilers, notebooks and scientific libraries.
 
-**0.3.0 in development** · [Train a CPU model in JupyterLab](docs/NOTEBOOK.md) and check its predictions against Python, R or Julia. The published workstation remains 0.2.0.
+## Research workstation
+
+[0.3.0 release and upgrade notes](docs/RELEASE-0.3.0.md) · [JupyterLab](docs/NOTEBOOK.md) · [Handwritten digits](docs/DIGITS.md) · [Environment records](docs/LOCK.md) · [Julia and Goose](docs/TOOLS.md)
+
+On an installed Research guest, start with a new directory and run
+
+```bash
+bilinux-lab init first-study
+cd first-study
+bilinux-lock capture environment.json --input regression/train.py --input digits.py
+bilinux-lab check
+bilinux-lock verify environment.json
+```
+
+The packaged checks run without a Git checkout or a model download. They train a CPU regression, render its notebook and classify handwritten digits.
 
 ## Workstation preview
 
@@ -45,7 +59,7 @@ Four amd64 (x86_64) and arm64 (AArch64) **network installers** use [Debian Insta
 | [Core](profiles/core.list) with Enlightenment, Window Maker, i3 and Sway | `out/bilinux-core-amd64.iso` | `out/bilinux-core-arm64.iso` |
 | Core plus [Research](profiles/research.list) with compilers, scientific Python, R and infrastructure clients | `out/bilinux-research-amd64.iso` | `out/bilinux-research-arm64.iso` |
 
-`out/bilinux-base.deb` installs the greeter theme, desktop templates, login banner and profile files on either architecture. It leaves Debian's OS identity and update sources intact. `out/SHA256SUMS` covers these five artifacts. Never publish the entire out directory. It also holds private VM access keys and writable disks.
+`out/bilinux-base.deb` installs the greeter theme, desktop templates, login banner, profile files and research exercises on either architecture. It leaves Debian's OS identity and update sources intact. `out/SHA256SUMS` covers these five artifacts. Never publish the entire out directory. It also holds private VM access keys and writable disks.
 
 ## Build and check
 
@@ -75,7 +89,7 @@ The small linear regression should predict 10.4 and 12.2. This tests Python and 
 
 1. **Base and boot** · Build both profiles for both architectures. Check hashes, firmware boot, installer profile loading, SSH and a numerical result on the separate base VMs.
 2. **Install and recover** · Complete four fresh installs. Compare requested packages with dpkg output, save versions and disk usage, reboot, upgrade and recover from a bad update. Test every session with a new user and document Wayland graphics requirements. See [VM lab](VM.md).
-3. **Research environments** · Run [the workload matrix](PACKAGES.md). Pin Julia, Goose and K9s separately. Test Docker and containerd on isolated nodes and validate Kubernetes client compatibility. Publish project lockfiles and numerical tolerances.
+3. **Research environments** · Run [the workload matrix](PACKAGES.md). Maintain the Julia and Goose pins and evaluate K9s. Test Docker and containerd on isolated nodes and validate Kubernetes client compatibility. Publish project lockfiles and numerical tolerances.
 4. **Hardware decision** · Compare Debian and Ubuntu on the lab's actual NVIDIA and AMD devices using [the base and builder study](BASES.md). Require correct CPU and GPU results before and after a driver update. Measure onboarding against stock Debian.
 5. **Release candidate** · If the comparison justifies media, feed the same profiles to Debian live-build. Test offline live sessions and installation, freeze archive snapshots, authenticate inputs against signed metadata, publish source and license records, sign checksums, and rehearse security rebuilds before public release.
 

@@ -1,0 +1,29 @@
+#!/bin/bash
+# Copy packaged exercises to a fresh working directory, or test the installed stack.
+set -euo pipefail
+root=/usr/share/bilinux
+usage() {
+  echo "Usage: bilinux-lab init DIRECTORY | check | --help"
+}
+case "${1:-}" in
+  --help|-h) usage; exit 0 ;;
+  init)
+    [[ $# == 2 ]] || { usage >&2; exit 2; }
+    umask 077
+    mkdir -- "$2"
+    cp -R -- "$root/examples/." "$2/"
+    printf 'Examples ready in %s\n' "$2"
+    echo 'From that directory run python3 regression/train.py or jupyter-lab regression/fit.ipynb'
+    ;;
+  check)
+    [[ $# == 1 ]] || { usage >&2; exit 2; }
+    if ! command -v jupyter-lab >/dev/null; then
+      echo 'Install the Research additions in /usr/share/bilinux/research.list first.' >&2
+      exit 1
+    fi
+    "$root/scripts/check-research" --infra
+    "$root/scripts/check-notebook"
+    exec /usr/bin/python3 -I "$root/examples/digits.py"
+    ;;
+  *) usage >&2; exit 2 ;;
+esac

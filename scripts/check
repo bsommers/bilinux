@@ -5,7 +5,7 @@ cd "$(dirname "$0")/.."
 export LC_ALL=C
 trap 'echo "Check failed at line $LINENO: $BASH_COMMAND" >&2' ERR
 
-for script in scripts/* package/etc/update-motd.d/*; do
+for script in scripts/* package/usr/bin/* package/etc/update-motd.d/*; do
   [[ -f $script ]] || continue
   case $(head -n 1 "$script") in
     '#!'*bash*) bash -n "$script" ;;
@@ -16,6 +16,7 @@ done
 scripts/experiment
 scripts/check-docs
 scripts/check-examples
+python3 -m unittest discover -s tests
 scripts/check-workstation --self-test
 awk '
   !/^[a-z0-9][a-z0-9+.-]+$/ || seen[$0]++ {
@@ -41,7 +42,13 @@ cmp assets/logo.svg "$tmp/root/usr/share/icons/hicolor/scalable/apps/bilinux.svg
 for file in etc/skel/.config/{i3/config,sway/config,foot/foot.ini} etc/skel/.Xresources usr/bin/bilinux-desktop usr/share/lightdm/{lightdm,lightdm-gtk-greeter}.conf.d/70-bilinux.conf; do
   cmp "package/$file" "$tmp/root/$file"
 done
-test -x "$tmp/root/usr/bin/bilinux-desktop"
+for command in bilinux-{desktop,lock,tools,lab}; do
+  test -x "$tmp/root/usr/bin/$command"
+  cmp "package/usr/bin/$command" "$tmp/root/usr/bin/$command"
+done
+for file in examples/{digits,waves}.py examples/regression/{train.py,fit.ipynb,reference.jl} scripts/{experiment,check-research,check-notebook}; do
+  cmp "$file" "$tmp/root/usr/share/bilinux/$file"
+done
 cmp package/usr/share/bilinux/status.conf "$tmp/root/usr/share/bilinux/status.conf"
 test "$(dpkg-deb -f "$deb" Version)" = "$(awk '/^Version:/ {print $2}' package/DEBIAN/control)"
 for profile in profiles/*.list; do

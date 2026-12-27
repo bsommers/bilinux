@@ -2,11 +2,11 @@
 
 [Handbook](README.md) · [Notebook source](../examples/regression/fit.ipynb) · [Training code](../examples/regression/train.py) · [Independent Julia solution](../examples/regression/reference.jl)
 
-This development example for 0.3.0 works with the 0.2.0 Research environment and a checkout of main. It needs no external dataset, model download, GPU, provider account or credentials. The notebook and command line import the same training function. One way to check it independently is the [R example](EXAMPLES.md#2-cross-check-the-fit-in-r).
+On bilinux 0.3.0 Research, use `bilinux-lab init first-study`, then `cd first-study` and run `/usr/bin/python3 -I regression/train.py`. Start JupyterLab with `jupyter-lab --ip=127.0.0.1 regression/fit.ipynb`. The instructions below also support working from source. It needs no external dataset, model download, GPU, provider account or credentials. The notebook and command line import the same training function. One way to check it independently is the [R example](EXAMPLES.md#2-cross-check-the-fit-in-r).
 
 ![Loss falls quickly and flattens above zero. Five observations are followed by two predictions near 10 and 12.](assets/regression.png)
 
-The image above came from executing the notebook in a Debian 13 arm64 guest.
+The image above came from executing the notebook in a Debian 13 arm64 guest. See [the executed notebook in JupyterLab](GALLERY.md#030--jupyterlab).
 
 ## 1. Prepare the guest
 
@@ -84,7 +84,7 @@ Compare the source and sample hashes, seed, precision, steps and package version
 
 ## 5. Cross-check in Julia
 
-If you already have Julia, run `julia --startup-file=no examples/regression/reference.jl` from the checkout. It solves least squares using the standard library and checks the same two predictions. Expect `[10.4, 12.2]`. Julia is optional and is not installed by either current ISO.
+If you already have Julia, run `julia --startup-file=no examples/regression/reference.jl` from the checkout. It solves least squares using the standard library and checks the same two predictions. Expect `[10.4, 12.2]`. Julia is optional. See [versioned user tools](TOOLS.md) for installation and verification.
 
 ## Troubleshooting
 

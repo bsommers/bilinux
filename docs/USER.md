@@ -32,6 +32,10 @@ The [keyboard guide](KEYS.md) covers layouts and configuration checks. These sho
 
 On Research, `tmux new -s lab` starts a persistent terminal session. Press **Ctrl+B**, release, then press **D** to detach. Use `tmux attach -t lab` to return. A reboot ends the session. Save checkpoints for work that must survive a shutdown. See [examples](EXAMPLES.md) for project workflows.
 
+## Start a research project
+
+Run `bilinux-lab init first-study` from your home directory. Open `first-study/regression/fit.ipynb` with JupyterLab. The [first-run walkthrough](RELEASE-0.3.0.md#first-run) explains how to record the environment and compare a second run.
+
 ## Get online
 
 A VM normally sees an Ethernet adapter even when the host uses Wi-Fi. Check its state, routing and name resolution separately.

@@ -1,6 +1,6 @@
 # bilinux package profiles
 
-Use [core](profiles/core.list) alone for the desktop or combine it with [research](profiles/research.list) for the workstation. Every listed name appeared in the [Debian 13 main amd64 index](https://deb.debian.org/debian/dists/trixie/main/binary-amd64/Packages.xz) during planning. All names also matched the [arm64 index](https://deb.debian.org/debian/dists/trixie/main/binary-arm64/Packages.xz). This checks availability only. Record resolved versions and disk use from each install.
+Use [core](profiles/core.list) alone for the desktop or combine it with [research](profiles/research.list) for the workstation. Every listed name appeared in the [Debian 13 main amd64 index](https://deb.debian.org/debian/dists/trixie/main/binary-amd64/Packages.xz) during planning. All names also matched the [arm64 index](https://deb.debian.org/debian/dists/trixie/main/binary-arm64/Packages.xz). This index check establishes availability only. Record resolved versions and disk use from each install.
 
 ## Desktop checks
 
@@ -24,5 +24,5 @@ Check LightDM's Wayland session discovery and test Sway from a local text consol
 ## Opt-in work
 
 - Evaluate Debian's docker.io and containerd together in an isolated VM. Test daemon startup, build and run, then test a separate Kubernetes node using containerd's CRI. Keep node services off the desktop. Add [K9s](https://github.com/derailed/k9s/releases) with a read-only test context.
-- Assume Goose means the [AI coding agent](https://github.com/aaif-goose/goose). Test it as an unprivileged user with a disposable workspace and no embedded provider keys. Use [Juliaup](https://julialang.org/install/) to select Julia per project and commit the Julia environment manifest.
+- Assume Goose means the [AI coding agent](https://github.com/aaif-goose/goose). Test it as an unprivileged user with a disposable workspace and no embedded provider keys. Use [the optional installer](docs/TOOLS.md) for pinned Julia and Goose binaries. Commit a separate Julia project environment manifest when using additional packages.
 - The inspected index lacks exact packages named goose, julia and k9s. Before distribution, pin upstream versions, verify artifacts, check redistribution rights and assign update ownership. Keep GPU-specific frameworks and model weights in separate, versioned environments.
