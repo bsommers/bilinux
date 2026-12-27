@@ -9,9 +9,12 @@ Resume from main. The release tag is pending. Read the [release skill](../skills
 - A fresh arm64 Research disk under HVF reached LightDM and passed the same suite. The installer used extracted media with test-only answers. The login screen alone does not prove an interactive login.
 - [Tooling CI](https://github.com/bsommers/bilinux/actions/runs/52063827705) passed. The subsequent checker update passed 16 local tests and revalidated the arm64 trial. It requires each named workload even when the summary reports zero failures.
 
-## Resume
+## Resumed on 27 December
 
-1. Inspect the existing amd64 KVM Research trial before starting another. The detached runner was still installing at checkpoint. The original serial-only experiment is separate. Keep the persistent lab guests intact.
-2. Retrieve the bundle metadata and trial logs privately. Run the current checkout's `qa/check-result` on each trial, match the recorded ISO hashes with the original images and inspect both LightDM frames. The running bundles predate the final checker. Confirm the installed bilinux-base version is 0.3.0. Check that disposable guests powered off.
-3. Update [test results](TEST_RESULTS.md) and the main README with observed outcomes and limitations. Run `scripts/check` and `(cd out && sha256sum -c SHA256SUMS)`. Commit and push the evidence, then verify CI for that exact revision.
-4. Once the checks pass, tag v0.3.0, push the tag and archive the source. Keep private logs, modified installer data and VM disks out of distribution.
+Both [fresh Research trials](TEST_RESULTS.md) passed the updated checker and matched their original ISO digests. Both reported bilinux-base 0.3.0 and reached LightDM. All disposable guests are off, including the separate serial-only experiment. Both persistent lab guests remain running.
+
+The 16 local tests, `scripts/check` and all five manifest checks passed. Private evidence remains under `out/`.
+
+## Release steps
+
+Check the remote for the evidence commit and verify Foundation CI on that exact revision before tagging. With release authorization, push v0.3.0 and archive the tagged source. Exclude private logs, modified installer data and VM disks.

@@ -95,7 +95,7 @@ The small linear regression should predict 10.4 and 12.2. This tests Python and 
 
 ## Lab results
 
-Core installed on blank amd64 and arm64 VM disks and booted to LightDM. Both lab guests passed interactive i3 login and four virtual display tests. [Test evidence and limitations](docs/TEST_RESULTS.md) distinguishes installer probes, disk installs and desktop checks.
+Fresh Research 0.3.0 installs on amd64 KVM and arm64 HVF reached LightDM, passed all 17 checks and ran the CPU notebook. Both classified 347 of 360 digits correctly. See [test results](docs/TEST_RESULTS.md) for the installation method and earlier Core login tests.
 
 ## Desktop artwork
 

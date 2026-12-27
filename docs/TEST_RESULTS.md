@@ -2,6 +2,25 @@
 
 [Handbook](README.md) · [Repeat the checks](TESTING.md) · [Gallery](GALLERY.md)
 
+## 0.3.0 Research workstation
+
+[Build source](https://github.com/bsommers/bilinux/commit/47d283e) · [Repeat the disk tests](INSTALL-TEST.md)
+
+All four Core and Research images passed payload and optical boot checks. For the fresh Research installs we used each image's extracted kernel and initrd with test-only answers on a blank 48 GiB virtual disk with three vCPUs and 4 GiB RAM. Both systems booted from disk with bilinux-base 0.3.0. The captured screens showed LightDM. Interactive installation and login remain untested in these trials.
+
+| Fresh disk evidence | amd64 KVM | arm64 HVF |
+| --- | --- | --- |
+| Named workload checks | 17/17 | 17/17 |
+| CPU notebook plot and rounded predictions | Passed, 10.4 and 12.2 | Passed, 10.4 and 12.2 |
+| Digits correct and macro F1 | 347/360, 0.963541 | 347/360, 0.963541 |
+
+Both trial logs passed [the updated checker](../qa/check-result). The recorded SHA-256 digests matched the original Research images.
+
+- amd64 `ecd0f21c9e0bfd8a9d5d5ac2eb4c6f415987c932f4e0a1e6542f5c2284882bad`
+- arm64 `31efe0fc373eff620bf8c9fd1b4c9dc6266116a3724dac0ecb51e8afe895c986`
+
+Both upgraded lab guests also passed the suite with the same rounded predictions and classifier scores. Julia ran the reference example and Goose reported its version. No provider calls were tested.
+
 ## 0.2.0 workstation
 
 Source [fe5a0d3](https://github.com/bsommers/bilinux/commit/fe5a0d3) · [Foundation CI](https://github.com/bsommers/bilinux/actions/runs/52059744570)
@@ -16,7 +35,7 @@ Source [fe5a0d3](https://github.com/bsommers/bilinux/commit/fe5a0d3) · [Foundat
 
 The clean disk tests used the Core kernel and initrd extracted from each ISO. Test-only installation answers supplied disk and account settings. Both runs checked for the first user's i3 configuration before powering off, then booted from disk. The distributed ISOs still ask for installation choices. These tests cover boot media and disk installation in separate stages.
 
-The gallery used the arm64 lab guest. The [capture notes](GALLERY.md#capture-notes) distinguish LightDM login from isolated virtual displays. Earlier Research testing passed the CPU suite in an arm64 cloud guest after package installation. A fresh Research ISO installation is a separate check.
+The gallery used the arm64 lab guest. The [capture notes](GALLERY.md#capture-notes) distinguish LightDM login from isolated virtual displays. Earlier Research testing passed the CPU suite in an arm64 cloud guest after package installation. See the 0.3.0 results above for fresh Research disk tests.
 
 ## Open questions
 
