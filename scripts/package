@@ -7,5 +7,7 @@ trap 'rm -rf "$stage"' EXIT
 cp -r package/. "$stage/"
 mkdir -p "$stage/usr/share/bilinux"
 cp profiles/*.list "$stage/usr/share/bilinux/"
+install -Dm644 assets/ridgeline.png "$stage/usr/share/backgrounds/bilinux/ridgeline.png"
+install -Dm644 assets/logo.svg "$stage/usr/share/icons/hicolor/scalable/apps/bilinux.svg"
 chmod 755 "$stage" "$stage/DEBIAN"
 dpkg-deb --root-owner-group --build "$stage" out/bilinux-base.deb

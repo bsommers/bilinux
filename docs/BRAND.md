@@ -24,3 +24,13 @@ inkscape docs/assets/logo.svg -o docs/assets/logo.png
 ```
 
 Check the result at 32 px for separation of the two strokes. Keep the caption legible on the wide banner and add descriptive alt text when embedding either image.
+
+## Ridgeline
+
+The [Ridgeline wallpaper](../assets/ridgeline.png) was generated with OpenAI image generation for bilinux. The base package installs it at `/usr/share/backgrounds/bilinux/ridgeline.png` and the vector icon at `/usr/share/icons/hicolor/scalable/apps/bilinux.svg`. Existing wallpaper choices are preserved.
+
+To preview the image in Sway, run this inside a session.
+
+```sh
+swaymsg output '*' background /usr/share/backgrounds/bilinux/ridgeline.png fill
+```

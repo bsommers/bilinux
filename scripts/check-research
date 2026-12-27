@@ -1,0 +1,111 @@
+#!/usr/bin/python3
+"""Run a focused offline acceptance suite for an installed research profile."""
+import argparse
+import os
+import platform
+import shutil
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+parser = argparse.ArgumentParser(description=__doc__)
+parser.add_argument("--partial", action="store_true", help="allow missing tools on development hosts")
+parser.add_argument("--infra", action="store_true", help="also require local infrastructure clients")
+args = parser.parse_args()
+failed = []
+missing = []
+
+
+def run(label, command, binary=None):
+    if not shutil.which(command[0]):
+        missing.append(label)
+        print("MISSING", label)
+        return
+    try:
+        for step in [command] + ([[binary]] if binary else []):
+            result = subprocess.run(step, cwd=work, env=env, capture_output=True,
+                                    text=True, timeout=120)
+            if result.returncode == 77 and step[0] == sys.executable:
+                missing.append(label)
+                print("MISSING", label)
+                return
+            if result.returncode:
+                failed.append(label)
+                print("FAIL", label, result.returncode, result.stderr[-600:])
+                return
+        print("PASS", label, result.stdout.strip()[:150])
+    except (OSError, subprocess.TimeoutExpired) as error:
+        failed.append(label)
+        print("FAIL", label, error)
+
+
+print(platform.machine(), sys.executable, platform.python_version())
+with tempfile.TemporaryDirectory(prefix="bilinux-research-") as work:
+    env = dict(os.environ, GOCACHE=work + "/go-cache", GOENV="off", GOTOOLCHAIN="local",
+               XDG_RUNTIME_DIR=work, GOPROXY="off", OMP_NUM_THREADS="1", OPENBLAS_NUM_THREADS="1",
+               CUDA_VISIBLE_DEVICES="", MPLCONFIGDIR=work + "/plot-cache")
+    run("regression", [sys.executable, str(Path(__file__).resolve().with_name("experiment"))])
+    # The same dot product should give 32 on each compiler and CPU.
+    programs = [
+        ("gcc", "c", [], """
+int main(void) {
+    int a[]={1,2,3}, b[]={4,5,6}, dot=0;
+    for (int i=0; i<3; i++) dot += a[i]*b[i];
+    return dot != 32;
+}"""),
+        ("g++", "cpp", [], """
+#include <numeric>
+int main() {
+    int a[]={1,2,3}, b[]={4,5,6};
+    return std::inner_product(a,a+3,b,0) != 32;
+}"""),
+        ("gfortran", "f90", [], """
+program test
+  if (dot_product([1,2,3],[4,5,6]) /= 32) error stop
+end program"""),
+        ("rustc", "rs", [], """
+fn main() {
+    let dot: i32 = [1,2,3].iter().zip([4,5,6]).map(|(a,b)| a*b).sum();
+    assert_eq!(dot, 32);
+}"""),
+        ("go", "go", ["build"], """
+package main
+func main() {
+    dot := 0
+    for i, a := range []int{1,2,3} { dot += a * []int{4,5,6}[i] }
+    if dot != 32 { panic(dot) }
+}"""),
+    ]
+    for compiler, extension, flags, code in programs:
+        name = f"dot.{extension}"
+        Path(work, name).write_text(code)
+        binary = f"./dot-{extension}"
+        run(compiler, [compiler, *flags, "-o", binary, name], binary)
+    run("R", ["Rscript", "--vanilla", "-e",
+              "x <- 0:4; y <- c(1,4,4,8,8); fit <- lm(y~x); "
+              "stopifnot(max(abs(coef(fit)-c(1.4,1.8))) < 1e-9)"])
+    checks = {
+        "numpy": "assert numpy.array([1,2,3]) @ numpy.array([4,5,6]) == 32",
+        "scipy": "from scipy.linalg import solve; assert abs(solve([[2.]], [6.])[0]-3)<1e-9",
+        "pandas": "assert pandas.Series([1,2,3]).mean() == 2",
+        "matplotlib": "matplotlib.use('Agg'); import matplotlib.pyplot as p; p.plot([1,2]); p.savefig('test.png')",
+        "sklearn": ("from sklearn.linear_model import LinearRegression; "
+                    "m=LinearRegression().fit([[0],[1],[2]],[1,3,5]); "
+                    "assert abs(m.predict([[3]])[0]-7)<1e-9"),
+        "torch": ("x=torch.tensor([2.,3.],device='cpu',requires_grad=True); "
+                  "x.square().sum().backward(); assert x.grad.tolist()==[4.,6.]"),
+    }
+    for module, check in checks.items():
+        code = (f"import importlib.util, sys\nif importlib.util.find_spec('{module}') is None: sys.exit(77)\n"
+                f"import {module}\n{check}\nprint({module}.__version__)")
+        run(module, [sys.executable, "-I", "-c", code])
+    for tool in ("buildah", "podman", "kubectl", "nix"):
+        if args.infra:
+            flags = ["version", "--client"] if tool == "kubectl" else ["--version"]
+            run(tool, [tool, *flags])
+        else:
+            print("SKIP", tool, "(use --infra)")
+
+print(f"{len(failed)} failed, {len(missing)} missing")
+sys.exit(1 if failed or (missing and not args.partial) else 0)

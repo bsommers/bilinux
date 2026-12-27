@@ -14,6 +14,7 @@ for script in scripts/* package/etc/update-motd.d/*; do
   esac
 done
 scripts/experiment
+scripts/check-workstation --self-test
 awk '
   !/^[a-z0-9][a-z0-9+.-]+$/ || seen[$0]++ {
     print FILENAME, FNR, "invalid or duplicate package", $0
@@ -33,6 +34,8 @@ deb=out/bilinux-base.deb
 [[ $(dpkg-deb -f "$deb" Package) == bilinux-base ]]
 [[ $(dpkg-deb -f "$deb" Architecture) == all ]]
 dpkg-deb -x "$deb" "$tmp/root"
+cmp assets/ridgeline.png "$tmp/root/usr/share/backgrounds/bilinux/ridgeline.png"
+cmp assets/logo.svg "$tmp/root/usr/share/icons/hicolor/scalable/apps/bilinux.svg"
 for profile in profiles/*.list; do
   test -s "$profile"
   cmp "$profile" "$tmp/root/usr/share/bilinux/${profile##*/}"

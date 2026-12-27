@@ -2,10 +2,10 @@
   <title id="title">bilinux interlocking b</title>
   <rect width="64" height="64" rx="14" fill="#0b1020"/>
   <g id="emblem" fill="none" stroke-width="7" stroke-linejoin="round">
-    <path stroke="#69f5cd" d="M14 8V36A17 17 0 1 0 31 19H22"/>
-    <path stroke="#0b1020" stroke-width="11" d="M25 28H42A12 12 0 0 1 54 40"/>
-    <path stroke="#b89bff" d="M25 45V28H42A12.5 12.5 0 0 1 42 53H31"/>
-    <path stroke="#0b1020" stroke-width="11" d="M21 49Q25 53 31 53H38"/>
-    <path stroke="#69f5cd" d="M14 36A17 17 0 0 0 31 53H38"/>
+    <path stroke="#69f5cd" d="M14 8V36M22 19H31A17 17 0 0 1 46 28"/>
+    <path stroke="#0b1020" stroke-width="11" d="M25 28H40A12.5 12.5 0 0 1 52.5 40.5"/>
+    <path stroke="#b89bff" d="M25 43V28H40A12.5 12.5 0 0 1 40 53H31"/>
+    <path stroke="#0b1020" stroke-width="11" d="M21 49Q25 53 31 53H34"/>
+    <path stroke="#69f5cd" d="M14 36A17 17 0 0 0 31 53H34"/>
   </g>
 </svg>

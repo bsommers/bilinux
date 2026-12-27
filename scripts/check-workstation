@@ -1,0 +1,78 @@
+#!/bin/bash
+# Inspect session launchers without starting another user's desktop.
+set -eu
+
+sessions=(xsessions/{i3,enlightenment,wmaker}.desktop wayland-sessions/sway.desktop)
+programs=(bin/xterm bin/foot sbin/lightdm)
+
+check_files() {
+  local root=$1 entry path command status=0
+  for entry in "${sessions[@]}"; do
+    path="$root/usr/share/$entry"
+    if [[ ! -r $path || ! -f $path ]]; then
+      echo "MISSING $entry" >&2
+      status=1
+      continue
+    fi
+    # The four packaged launchers use a simple program name or absolute path.
+    # Never evaluate desktop entries as shell commands.
+    command=$(awk '
+      /^\[/ { active = ($0 == "[Desktop Entry]") }
+      active && /^Exec=/ { sub(/^Exec=/, ""); print $1; exit }
+    ' "$path")
+    case "$command" in
+    /*) path="$root$command" ;;
+    *) path="$root/usr/bin/$command" ;;
+    esac
+    if [[ -n $command && -f $path && -x $path ]]; then
+      echo "OK $entry ($command)"
+    else
+      echo "INVALID $entry (check Exec and executable permissions)" >&2
+      status=1
+    fi
+  done
+  for entry in "${programs[@]}"; do
+    path="$root/usr/$entry"
+    if [[ -f $path && -x $path ]]; then
+      echo "OK /usr/$entry"
+    else
+      echo "MISSING executable /usr/$entry" >&2
+      status=1
+    fi
+  done
+  return "$status"
+}
+
+self_test() (
+  root=$(mktemp -d)
+  trap 'rm -rf "$root"' EXIT
+  mkdir -p "$root"/usr/{bin,sbin,share/{xsessions,wayland-sessions}}
+  for entry in "${sessions[@]}"; do
+    printf '[Desktop Entry]\nExec=demo --fixture\n' >"$root/usr/share/$entry"
+  done
+  for entry in "${programs[@]}" bin/demo; do
+    touch "$root/usr/$entry"
+    chmod +x "$root/usr/$entry"
+  done
+  check_files "$root"
+  chmod -x "$root/usr/bin/foot"
+  rm "$root/usr/share/xsessions/i3.desktop"
+  printf '[Desktop Entry]\nExec=/usr/bin/unavailable\n' >"$root/usr/share/wayland-sessions/sway.desktop"
+  if check_files "$root" >"$root/report" 2>&1; then
+    echo "Broken workstation accepted" >&2
+    exit 1
+  fi
+  grep -q 'MISSING executable /usr/bin/foot' "$root/report"
+  grep -q 'MISSING xsessions/i3.desktop' "$root/report"
+  grep -q 'INVALID wayland-sessions/sway.desktop' "$root/report"
+  echo "PASS positive and negative workstation fixtures"
+)
+
+case "$#:${1:-}" in
+0:) check_files "" ;;
+1:--self-test) self_test ;;
+*)
+  echo "Usage: $0 [--self-test]" >&2
+  exit 2
+  ;;
+esac

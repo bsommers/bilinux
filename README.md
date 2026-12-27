@@ -53,6 +53,8 @@ The small linear regression should predict 10.4 and 12.2. This tests Python and 
 
 ## Delivery plan
 
+[Dependency graph and exit criteria](docs/ROADMAP.md) · [Workstation](docs/WORKSTATION.md) · [Research](docs/RESEARCH.md)
+
 1. **Base and boot** · Build both profiles for both architectures. Check hashes, firmware boot, installer profile loading, SSH and a numerical result on the separate base VMs.
 2. **Install and recover** · Complete four fresh installs. Compare requested packages with dpkg output, save versions and disk usage, reboot, upgrade and recover from a bad update. Test every session with a new user and document Wayland graphics requirements. See [VM lab](VM.md).
 3. **Research environments** · Run [the workload matrix](PACKAGES.md). Pin Julia, Goose and K9s separately. Test Docker and containerd on isolated nodes and validate Kubernetes client compatibility. Publish project lockfiles and numerical tolerances.
