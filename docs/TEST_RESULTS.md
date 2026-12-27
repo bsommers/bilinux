@@ -2,6 +2,12 @@
 
 [Handbook](README.md) · [Repeat the checks](TESTING.md) · [Gallery](GALLERY.md)
 
+## 0.4.0 development · Rootless containers
+
+The [rootless check](RESEARCH.md#rootless-containers) passed twice on each existing Research guest (amd64 KVM and arm64 HVF) with bilinux-base 0.3.0. Both accounts had 65,536 subordinate UIDs and GIDs. Buildah 1.39.3 built a local scratch image. Podman 5.4.2 reported rootless mode, verified the image label and ran the static probe with networking disabled. Both guests reported UID and GID 1000 inside the container and exited with status zero. No tagged probe images remained.
+
+This establishes a baseline for existing users. Fresh accounts and 0.4.0 installation media remain untested.
+
 ## 0.3.0 Research workstation
 
 [Build source](https://github.com/bsommers/bilinux/commit/47d283e) · [Repeat the disk tests](INSTALL-TEST.md)

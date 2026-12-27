@@ -1,0 +1,49 @@
+#!/bin/bash
+# Run inside a Research guest as an ordinary user.
+set -euo pipefail
+umask 077
+fail() { echo "FAIL rootless: $*" >&2; exit 1; }
+(( EUID != 0 )) || fail "run as an ordinary user"
+export LC_ALL=C
+unset CONTAINER_HOST CONTAINER_CONNECTION
+podman_local() { podman --remote=false "$@"; }
+[[ $(podman_local info --format '{{.Host.Security.Rootless}}') == true ]] ||
+  fail "Podman must be rootless"
+
+work=$(mktemp -d)
+tag="localhost/bilinux-probe:$(basename "$work")"
+cleanup() {
+  status=$?
+  trap - EXIT
+  if [[ -f $work/built ]]; then
+    podman_local rmi "$tag" >/dev/null || status=1
+  fi
+  rm -rf -- "$work"
+  if (( status == 0 )); then echo "PASS rootless $(uname -m) $result"; fi
+  exit "$status"
+}
+trap cleanup EXIT
+mkdir "$work/context"
+gcc -static -x c -o "$work/context/probe" - <<'C'
+#include <stdio.h>
+#include <unistd.h>
+int main(void) {
+    if (getuid() != 1000 || getgid() != 1000) return 1;
+    puts("bilinux uid=1000 gid=1000");
+    return 0;
+}
+C
+chmod 755 "$work/context/probe"
+cat > "$work/context/Containerfile" <<EOF
+FROM scratch
+COPY probe /probe
+LABEL org.bilinux.trial="$tag"
+USER 1000:1000
+ENTRYPOINT ["/probe"]
+EOF
+buildah bud --pull=never --network=none -t "$tag" "$work/context"
+touch "$work/built"
+label=$(podman_local image inspect --format '{{index .Labels "org.bilinux.trial"}}' "$tag")
+[[ $label == "$tag" ]] || fail "unexpected image"
+result=$(podman_local run --rm --pull=never --network=none --cap-drop=all "$tag")
+[[ $result == 'bilinux uid=1000 gid=1000' ]] || fail "unexpected probe output"
