@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>bilinux · Desktop collection</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#080b13;color:#f8faff;font:16px system-ui,sans-serif}
+main{width:min(1200px,94%);margin:3vw auto}
+header,nav,.title,.bar,.palette,.icons{display:flex;align-items:center;gap:12px}
+header,.title{justify-content:space-between}
+header{margin-bottom:24px}
+h1{font-size:24px;letter-spacing:-1px;margin:0}
+small,.bar,.palette,nav,code{font:13px monospace}
+small{color:#acb8ce;letter-spacing:2px}
+nav{flex-wrap:wrap}
+button,a{color:inherit;font:inherit;cursor:pointer;text-decoration:none}
+button{background:transparent;border:1px solid #46506a;padding:9px 16px;border-radius:24px}
+button[aria-pressed=true],button:hover{background:var(--focus);color:var(--background)}
+article{background:var(--background);border:1px solid var(--border);border-radius:16px;overflow:hidden}
+.bar{background:var(--background);padding:0 16px;color:var(--text)}
+.bar b{background:var(--focus);color:var(--background);padding:6px 12px}
+.bar span{margin-left:auto}
+section{aspect-ratio:2.6;background:center/cover;display:flex;align-items:center;padding:4%}
+.window{width:min(360px,48%);box-shadow:0 14px 40px #0006;border:2px solid var(--focus);background:var(--background);color:var(--text)}
+.window div{padding:6px 12px;background:var(--focus);color:var(--background);font:14px monospace}
+pre{padding:12px 18px;line-height:1.6;font-size:14px}
+strong{color:var(--focus)}
+em{color:var(--secondary);font-style:normal}
+footer{padding:24px 3%}
+h2{font-size:32px;margin:0;letter-spacing:-1px}
+.title img{width:68px}
+.title div{margin-right:auto}
+.title a{color:var(--focus);font-size:14px}
+.icons{justify-content:space-between;margin:22px 0;display:grid;grid-template-columns:repeat(16,1fr)}
+.icons img{display:block;width:100%;max-width:54px}
+.icons a:hover{transform:translateY(-4px)}
+.palette{gap:0;flex-wrap:wrap}
+.palette span{flex:1;min-width:85px;padding:12px 6px;text-align:center}
+@media(max-width:780px){header,.title{flex-wrap:wrap}section{aspect-ratio:1.65}.window,.bar span{display:none}.icons{grid-template-columns:repeat(8,1fr)}small{font-size:11px}h2{font-size:23px}}
+</style>
+<main>
+<header><h1>bilinux　<small>DESKTOP COLLECTION</small></h1><nav aria-label="Theme"></nav></header>
+<article>
+<div class="bar"><b>1</b> 2　3　4 <span>bilinux　 /　 Research</span></div>
+<section aria-label="Desktop illustration">
+<div class="window"><div>research　~　terminal</div>
+<pre><strong>❯</strong> python3 scripts/experiment
+
+<em>predictions</em>  [10.4, 12.2]
+<em>device</em>       cpu
+
+<strong>❯ ▏</strong></pre></div></section>
+<footer>
+<div class="title"><a id="mark" download><img alt="Download theme emblem"></a><div><small></small><h2></h2></div><a id="wall" download>↓ Wallpaper</a></div>
+<div class="icons" aria-label="Download individual icons"></div>
+<div class="palette"></div>
+</footer></article></main>
+<script>
+const themes = {
+ orbit:['Orbital mechanics','091522 112838 1c3c4c 38627a 7b9cb1 c7e0eb f0fcff 69f5cd 89c9ff ff9289'],
+ prism:['Optical research','191422 2d2032 442d42 70516c b494ae ead4da fff6ec ffbd69 fb9aba ff8075'],
+ synapse:['Artificial intelligence','100e24 1b1a39 2d2950 514b81 928ebc d8d4f9 faf7ff be9bff 64e7f7 ff86ae']
+};
+const roles='background surface inactive border muted text foreground focus secondary urgent'.split(' ');
+const icons='folder user-home system-file-manager utilities-terminal accessories-text-editor applications-development applications-science applications-engineering applications-graphics utilities-system-monitor network-workgroup web-browser drive-harddisk preferences-system system-search user-trash'.split(' ');
+const el=s=>document.querySelector(s);
+function show(name){
+ const [subject,colors]=themes[name];
+ document.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.value===name));
+ el('.title small').textContent=subject.toUpperCase();
+ el('h2').textContent=name[0].toUpperCase()+name.slice(1);
+ el('#wall').href=name+'/wallpaper.jpg';
+ el('#wall').download='bilinux-'+name+'.jpg';
+ el('section').style.backgroundImage='url('+name+'/wallpaper.jpg)';
+ el('#mark img').src=el('#mark').href=name+'/logo.svg';
+ el('#mark').download='bilinux-'+name+'.svg';
+ el('.icons').innerHTML=icons.map(i=>'<a download href="'+name+'/icons/'+i+'.svg"><img title="'+i+'" alt="'+i+'" src="'+name+'/icons/'+i+'.svg"></a>').join('');
+ el('.palette').innerHTML=colors.split(' ').map((v,i)=>{
+  document.body.style.setProperty('--'+roles[i],'#'+v);
+  return '<span title="'+roles[i]+'" style="background:#'+v+';color:'+(i<4?'white':'black')+'">#'+v+'</span>';
+ }).join('');
+}
+for(const name of Object.keys(themes)){
+ const b=document.createElement('button');
+ b.value=name;b.textContent=name[0].toUpperCase()+name.slice(1);
+ b.onclick=()=>show(name);el('nav').append(b);
+}
+show('orbit');
+</script>
+</html>

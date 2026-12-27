@@ -1,0 +1,12 @@
+{
+    "background": "#091522",
+    "foreground": "#f0fcff",
+    "focus": "#69f5cd",
+    "secondary": "#89c9ff",
+    "urgent": "#ff9289",
+    "muted": "#7b9cb1",
+    "text": "#c7e0eb",
+    "surface": "#112838",
+    "inactive": "#1c3c4c",
+    "border": "#38627a"
+}

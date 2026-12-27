@@ -43,10 +43,24 @@ deb=out/bilinux-base.deb
 dpkg-deb -x "$deb" "$tmp/root"
 cmp assets/ridgeline.png "$tmp/root/usr/share/backgrounds/bilinux/ridgeline.png"
 cmp assets/logo.svg "$tmp/root/usr/share/icons/hicolor/scalable/apps/bilinux.svg"
+for name in orbit prism synapse; do
+  art=assets/studio/$name
+  icons="$tmp/root/usr/share/icons/bilinux-$name"
+  cmp "$art/wallpaper.jpg" "$tmp/root/usr/share/backgrounds/bilinux/$name.jpg"
+  cmp "$art/logo.svg" "$icons/scalable/apps/bilinux.svg"
+  test -s "$icons/index.theme"
+  for icon in "$art"/icons/*.svg; do
+    cmp "$icon" "$icons/scalable/apps/${icon##*/}"
+  done
+  for session in i3 sway; do
+    "$tmp/root/usr/bin/bilinux-theme" preview "$name" "$session" > "$tmp/preview"
+    grep -Fq "/usr/share/backgrounds/bilinux/$name.jpg" "$tmp/preview"
+  done
+done
 for file in etc/skel/.config/{i3/config,sway/config,foot/foot.ini} etc/skel/.Xresources usr/bin/bilinux-desktop usr/share/lightdm/{lightdm,lightdm-gtk-greeter}.conf.d/70-bilinux.conf; do
   cmp "package/$file" "$tmp/root/$file"
 done
-for command in bilinux-{desktop,lock,tools,lab}; do
+for command in bilinux-{desktop,lock,tools,lab,theme}; do
   test -x "$tmp/root/usr/bin/$command"
   cmp "package/usr/bin/$command" "$tmp/root/usr/bin/$command"
 done

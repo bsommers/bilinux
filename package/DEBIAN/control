@@ -1,5 +1,5 @@
 Package: bilinux-base
-Version: 0.3.0
+Version: 0.3.1
 Architecture: all
 Maintainer: bilinux Builders <build@bilinux.invalid>
 Description: Bil's Linux base identification and workstation profiles

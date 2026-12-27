@@ -1,6 +1,6 @@
 ![bilinux logo and project banner](docs/assets/logo.png)
 
-# bilinux 0.3.0 · Bil's Linux
+# bilinux 0.3.1 · Bil's Linux
 
 A Debian 13 workstation for coding, AI and scientific experiments, available as an experimental network installer for x86-64 and Arm64.
 
@@ -98,6 +98,10 @@ The small linear regression should predict 10.4 and 12.2. This tests Python and 
 Fresh Research 0.3.0 installs on amd64 KVM and arm64 HVF reached LightDM, passed all 17 checks and ran the CPU notebook. Both classified 347 of 360 digits correctly. See [test results](docs/TEST_RESULTS.md) for the installation method and earlier Core login tests.
 
 ## Desktop artwork
+
+[Explore Orbit, Prism and Synapse](docs/BRAND.md#desktop-collection) · 0.3.1 wallpapers, SVG icons and optional i3 and Sway themes.
+
+![Three bilinux desktop theme previews](docs/assets/studio.jpg)
 
 
 ![Ridgeline, a mint moon above violet contour mountains](assets/ridgeline.png)

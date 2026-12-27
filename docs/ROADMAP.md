@@ -36,5 +36,6 @@ Record the commit, image digest, architecture, firmware, package versions, comma
 
 - **0.2.0** established the graphical workstation and dual-architecture VM lab.
 - **0.3.0** delivers the [Research workstation](RELEASE-0.3.0.md), packaged CPU exercises, environment comparison and optional Julia and Goose installation.
+- **0.3.1** adds the optional [Orbit, Prism and Synapse desktop collection](BRAND.md#desktop-collection) for i3 and Sway.
 - **0.4.0** targets infrastructure qualification. Test a rootless build and run, separate Docker and containerd hosts, and a version-matched Kubernetes lab with restricted K9s access. Current version checks establish client presence only.
 - Live media, hardware acceleration, recovery drills and signed distribution remain separate release work.

@@ -1,0 +1,104 @@
+#!/usr/bin/python3
+"""Preview and switch stock bilinux desktop configurations, one session at a time."""
+import argparse
+import difflib
+import json
+import os
+from pathlib import Path
+import re
+import sys
+import tempfile
+
+ROOT = Path(__file__).resolve().parents[2]
+THEMES = ("orbit", "prism", "synapse")
+# Match original colors in one pass. This includes the unprefixed lock color.
+ROLES = {
+    "0b1020": "background", "f6f8ff": "foreground", "69f5cd": "focus",
+    "b89bff": "secondary", "ff8499": "urgent", "7885a6": "muted",
+    "d0d9f2": "text", "16203a": "surface", "273353": "inactive",
+    "394464": "border",
+}
+
+
+def palette(name):
+    path = ROOT / "usr/share/bilinux/themes" / f"{name}.json"
+    colors = json.loads(path.read_text())
+    if colors.keys() != set(ROLES.values()) or not all(
+            re.fullmatch(r"#[0-9a-f]{6}", value) for value in colors.values()):
+        raise SystemExit(f"Invalid palette in {path}")
+    return colors
+
+
+def render(stock, name):
+    colors = palette(name)
+    if "ridgeline.png" not in stock or "client.focused " not in stock:
+        raise SystemExit("Expected bilinux desktop templates in /etc/skel")
+    config = re.sub(r"\b(" + "|".join(ROLES) + r")\b",
+                    lambda m: colors[ROLES[m[0]]][1:], stock)
+    config = config.replace("ridgeline.png", f"{name}.jpg")
+    return config.replace("# Mint identifies focus, lavender marks the visible secondary workspace.",
+                          f"# bilinux · {name} · focus and secondary workspace colors")
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    commands = parser.add_subparsers(required=True, dest="action")
+    commands.add_parser("list", help="show available palettes")
+    for action, help_text in [
+            ("preview", "print a patch without changing your files"),
+            ("apply", "install a theme on a stock or previously themed desktop"),
+            ("restore", "return a themed desktop to the installed defaults")]:
+        command = commands.add_parser(action, help=help_text)
+        if action != "restore":
+            command.add_argument("name", choices=THEMES)
+        command.add_argument("session", choices=("i3", "sway"))
+    args = parser.parse_args()
+    if args.action == "list":
+        for name in THEMES:
+            colors = palette(name)
+            print(f"{name:8}  {colors['focus']} on {colors['background']}")
+        return
+
+    base = Path(os.environ.get("XDG_CONFIG_HOME") or Path.home() / ".config")
+    if not base.is_absolute():
+        raise SystemExit("XDG_CONFIG_HOME must be absolute")
+    target = base / args.session / "config"
+    stock = (ROOT / "etc/skel/.config" / args.session / "config").read_text()
+    variants = {name: render(stock, name) for name in THEMES}
+    new = stock if args.action == "restore" else variants[args.name]
+    if args.action == "preview":
+        sys.stdout.writelines(difflib.unified_diff(
+            stock.splitlines(True), new.splitlines(True),
+            f"stock/{args.session}/config", f"{args.name}/{args.session}/config"))
+        return
+
+    if os.geteuid() == 0:
+        raise SystemExit("Run as the desktop user")
+    if target.is_symlink() or not target.is_file():
+        raise SystemExit(f"Expected a regular file at {target}. See bilinux-desktop.")
+    old = target.read_bytes()
+    if old not in [text.encode() for text in (stock, *variants.values())]:
+        raise SystemExit(f"Keeping custom {target}. Use preview to merge changes manually.")
+    if old == new.encode():
+        print(f"Already configured: {target}")
+        return
+
+    tmp = tempfile.NamedTemporaryFile(dir=target.parent, delete=False)
+    temp = Path(tmp.name)
+    try:
+        with tmp:
+            tmp.write(new.encode())
+            os.fchmod(tmp.fileno(), target.stat().st_mode & 0o777)
+        if target.is_symlink() or target.read_bytes() != old:
+            raise SystemExit(f"{target} changed while applying theme")
+        temp.replace(target)
+    finally:
+        temp.unlink(missing_ok=True)
+    print(f"Updated {target}. Press Super+Shift+C in {args.session} to reload.")
+
+
+if __name__ == "__main__":
+    try:
+        main()
+    except (OSError, ValueError) as exc:
+        sys.exit(str(exc))

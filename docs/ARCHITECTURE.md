@@ -1,6 +1,6 @@
 # How bilinux is assembled
 
-bilinux combines Debian 13 with two shared package lists and one small architecture-independent Debian package. Debian supplies the kernel, installer, repositories and OS identification. bilinux 0.3.0 controls package selection, boot menus, login defaults, desktop templates, shared artwork and verification scripts. See [system operations](SYSTEM.md) for the installed system lifecycle.
+bilinux combines Debian 13 with two shared package lists and one small architecture-independent Debian package. Debian supplies the kernel, installer, repositories and OS identification. bilinux 0.3.1 controls package selection, boot menus, login defaults, desktop templates, shared artwork and verification scripts. See [system operations](SYSTEM.md) for the installed system lifecycle.
 
 ```mermaid
 flowchart TD

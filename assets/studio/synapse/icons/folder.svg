@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64" role="img" aria-labelledby="title">
+  <title id="title">bilinux Synapse · Folder</title>
+  <defs>
+    <linearGradient id="beam" gradientUnits="userSpaceOnUse" x1="22" y1="14" x2="42" y2="53">
+      <stop stop-color="#f8d8ff"/>
+      <stop offset=".35" stop-color="#be9bff"/>
+      <stop offset="1" stop-color="#806bfe"/>
+    </linearGradient>
+    <linearGradient id="face" x2="0" y2="1">
+      <stop stop-color="#be9bff" stop-opacity=".14"/>
+      <stop offset=".75" stop-color="#100e24" stop-opacity="0"/>
+      <stop offset="1" stop-color="#68eeff" stop-opacity=".07"/>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="15" fill="#100e24"/>
+  <rect x="1" y="1" width="62" height="62" rx="14" fill="url(#face)" stroke="#be9bff" stroke-opacity=".33" stroke-width="2"/>
+  <g fill="none" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M10 20q0-6 6-6h11l6 6h14q6 0 6 6v17q0 6-6 6H16q-6 0-6-6Z" fill="#68eeff"/>
+    <path d="M11 27h43l-3 18q-1 5-6 5H16q-5 0-6-5L8 30q0-3 3-3Z" fill="url(#beam)" stroke="#100e24" stroke-width="3"/>
+    <path d="M16 33h16" stroke="#f8d8ff" stroke-width="3"/>
+  </g>
+</svg>

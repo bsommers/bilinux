@@ -17,6 +17,26 @@ for file in scripts/{experiment,check-research,check-notebook}; do
 done
 install -Dm644 assets/ridgeline.png "$stage/usr/share/backgrounds/bilinux/ridgeline.png"
 install -Dm644 assets/logo.svg "$stage/usr/share/icons/hicolor/scalable/apps/bilinux.svg"
+for name in orbit prism synapse; do
+  art=assets/studio/$name
+  icons="$stage/usr/share/icons/bilinux-$name"
+  install -Dm644 "$art/wallpaper.jpg" "$stage/usr/share/backgrounds/bilinux/$name.jpg"
+  install -Dm644 "$art/logo.svg" "$icons/scalable/apps/bilinux.svg"
+  install -m644 "$art"/icons/*.svg "$icons/scalable/apps/"
+  cat > "$icons/index.theme" <<EOF
+[Icon Theme]
+Name=bilinux ${name^}
+Inherits=Adwaita,hicolor
+Directories=scalable/apps
+
+[scalable/apps]
+Size=48
+MinSize=16
+MaxSize=512
+Type=Scalable
+Context=Applications
+EOF
+done
 find "$stage" -type d -exec chmod 755 {} +
 find "$stage" -type f -exec chmod go-w {} +
 (cd "$stage" && find etc/skel -type f -printf "/%p\n" | sort >DEBIAN/conffiles)
