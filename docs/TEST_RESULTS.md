@@ -25,3 +25,20 @@ The gallery used the arm64 lab guest. The [capture notes](GALLERY.md#capture-not
 - Qualify hardware acceleration, GPU frameworks, Secure Boot and specific physical machines before claiming support.
 
 For new reports include the edition, commit, ISO hash, boot method, VM resources, commands, expected result and first discrepancy. Use the [report template](../CONTRIBUTING.md#report-a-problem).
+
+## 0.3.0 development experiment
+
+Source [fea3173](https://github.com/bsommers/bilinux/commit/fea3173) · [Foundation CI](https://github.com/bsommers/bilinux/actions/runs/52061332473) · [Repeat the notebook](NOTEBOOK.md)
+
+Both existing Debian 13 lab guests ran bilinux-base 0.2.0 with the Research additions. The amd64 guest was promoted from Core with APT after a powered-off snapshot. These were package-level tests on persistent guests. The full Research ISO installation remains open.
+
+| Evidence | amd64 KVM | arm64 HVF |
+| --- | --- | --- |
+| Workstation launcher and executable checks | 7 passed | 7 passed |
+| Research suite with infrastructure version probes | 17 passed | 17 passed |
+| Script and fresh Python notebook kernel | Passed, PNG rendered | Passed, PNG rendered |
+| Python and PyTorch | 3.13.5 and 2.6.0+debian | 3.13.5 and 2.6.0+debian |
+| CPU predictions rounded to eight places | 10.4 and 12.2 | 10.4 and 12.2 |
+| Last recorded training loss | 0.7200000000000001 | 0.7200000000000001 |
+
+The training source and input hashes agreed across both runs. The model used seed 17, double precision and 150 gradient steps. Both results passed the absolute tolerance of 1e-8. The Julia reference returned the same rounded values under Julia 1.12.5 on a separate amd64 development host. The arm64 guest also served JupyterLab over loopback. The checks do not establish GPU acceleration, a live Kubernetes deployment or Julia availability on the installation media.
