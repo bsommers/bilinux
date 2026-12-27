@@ -1,0 +1,89 @@
+#!/bin/bash
+# Run from a trusted bundle built with scripts/prepare-research-test.
+set -euo pipefail
+umask 077
+cd "$(dirname "$0")"
+case "$(uname -sm):$(cat architecture)" in
+  "Darwin arm64:arm64")
+    qemu=(qemu-system-aarch64 -machine virt,accel=hvf -bios /opt/homebrew/share/qemu/edk2-aarch64-code.fd)
+    graphics=(-device virtio-gpu-pci)
+    serial=ttyAMA0
+    shasum -a 256 -c checksums ;;
+  "Linux x86_64:amd64")
+    qemu=(qemu-system-x86_64 -accel kvm)
+    graphics=(-vga virtio)
+    serial=ttyS0
+    sha256sum -c checksums ;;
+  *) echo 'Expected a matching Apple Silicon HVF or Linux amd64 KVM host.' >&2; exit 2 ;;
+esac
+command -v python3 >/dev/null
+work=$(mktemp -d ./trial.XXXXXXXX)
+echo "Trial directory $PWD/$work"
+cd "$work"
+# Only this new 48 GiB image is passed to QEMU. Never accept a disk argument.
+qemu-img create -f qcow2 blank.qcow2 48G
+qemu+=(-cpu host -smp 3 -m 4096 -display none -no-reboot
+  -drive file=blank.qcow2,if=virtio,format=qcow2 -nic user,model=virtio-net-pci)
+cp ../bilinux-probe ../bilinux-test.service .
+sed "/^d-i preseed\/late_command/s@\$@ \&\& mkdir -p /target/usr/local/lib \&\& cp /bilinux-probe /target/usr/local/lib/ \&\& cp /bilinux-test.service /target/etc/systemd/system/ \&\& ln -s ../bilinux-test.service /target/etc/systemd/system/multi-user.target.wants/bilinux-test.service \&\& echo DESKTOP-INSTALLED >/dev/$serial@" ../preseed.cfg >preseed.cfg
+cat ../disposable.cfg >>preseed.cfg
+cat ../initrd.gz >test-initrd
+printf '%s\n' preseed.cfg bilinux-probe bilinux-test.service | cpio -o -H newc |gzip >>test-initrd
+"${qemu[@]}" -kernel ../linux -initrd test-initrd \
+  -append "console=$serial,115200 auto=true priority=critical DEBIAN_FRONTEND=text" \
+  -chardev socket,id=ser,path=serial.sock,server=on,wait=off,logfile=install.log \
+  -serial chardev:ser -monitor none &
+pid=$!
+trap 'kill "$pid" 2>/dev/null || true' EXIT
+python3 - "$pid" <<'PY'
+import os, socket, sys, time
+from pathlib import Path
+pid = int(sys.argv[1])
+sent = False
+log = Path("install.log")
+for _ in range(1800):
+    try:
+        os.kill(pid, 0)
+    except ProcessLookupError:
+        break
+    if log.exists() and not sent:
+        tail = log.read_bytes()[-2400:]
+        if b"Keyboard layout:" in tail and b"1: English (US) [*]" in tail and b"default=1>" in tail[-100:]:
+            with socket.socket(socket.AF_UNIX) as s:
+                s.connect("serial.sock")
+                s.sendall(b"1\r")
+                time.sleep(.5)
+            sent = True
+    time.sleep(1)
+else:
+    sys.exit("Installer timed out. Inspect install.log")
+PY
+wait "$pid"
+trap - EXIT
+grep -aq DESKTOP-INSTALLED install.log
+"${qemu[@]}" "${graphics[@]}" -serial file:boot.log -monitor unix:boot.sock,server=on,wait=off \
+  -device virtio-serial-pci -chardev file,id=result,path=result.log \
+  -device virtserialport,chardev=result,name=org.bilinux.result &
+pid=$!
+trap 'kill "$pid" 2>/dev/null || true' EXIT
+for i in {1..240}; do
+  kill -0 "$pid"
+  if grep -aqE 'BILINUX-(PASSED|FAILED)' result.log 2>/dev/null; then break; fi
+  sleep 2
+done
+python3 ../capture-screen boot.sock boot.ppm
+python3 - <<'PY'
+import socket, time
+with socket.socket(socket.AF_UNIX) as s:
+    s.connect('boot.sock')
+    s.settimeout(5)
+    s.recv(4096)
+    s.sendall(b'system_powerdown\n')
+    time.sleep(0.5)
+PY
+for i in {1..60}; do kill -0 "$pid" 2>/dev/null || break; sleep 1; done
+if kill -0 "$pid" 2>/dev/null; then echo "Poweroff timed out" >&2; exit 1; fi
+wait "$pid"
+trap - EXIT
+cat result.log
+python3 ../check-result .

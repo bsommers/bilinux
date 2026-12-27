@@ -5,7 +5,7 @@ cd "$(dirname "$0")/.."
 export LC_ALL=C
 trap 'echo "Check failed at line $LINENO: $BASH_COMMAND" >&2' ERR
 
-for script in scripts/* package/usr/bin/* package/etc/update-motd.d/*; do
+for script in scripts/* qa/* package/usr/bin/* package/etc/update-motd.d/*; do
   [[ -f $script ]] || continue
   case $(head -n 1 "$script") in
     '#!'*bash*) bash -n "$script" ;;
@@ -15,6 +15,10 @@ for script in scripts/* package/usr/bin/* package/etc/update-motd.d/*; do
 done
 scripts/experiment
 scripts/check-docs
+if grep -qE 'partman-auto/disk|passwd/user-password-crypted|bilinux-test.service' scripts/iso; then
+  echo "Disposable trial directives do not belong in the media builder" >&2
+  exit 1
+fi
 scripts/check-examples
 python3 -m unittest discover -s tests
 scripts/check-workstation --self-test
@@ -83,6 +87,10 @@ for flavor in core research; do
     tail -c "+$((size + 1))" "$tree/initrd.gz" | gzip -dc |
       (cd "$tree" && cpio --quiet -i --no-absolute-filenames preseed.cfg bilinux-base.deb)
     cmp "$deb" "$tree/bilinux-base.deb"
+    if grep -Eq 'partman-auto/disk|passwd/user-password-crypted|bilinux-test.service' "$tree/preseed.cfg"; then
+      echo "Test-only directives found in $iso" >&2
+      exit 1
+    fi
     grep -Fq "bilinux-$flavor-loaded" "$tree/preseed.cfg"
     grep '^d-i pkgsel/include ' "$tree/preseed.cfg" |
       diff -u <(echo "d-i pkgsel/include string $expected") -

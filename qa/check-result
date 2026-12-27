@@ -1,0 +1,51 @@
+#!/usr/bin/env python3
+"""Check a single disposable installation, keeping private logs out of the summary."""
+import argparse
+import json
+from pathlib import Path
+import re
+import sys
+
+CPUS = {"amd64": "x86_64", "arm64": "aarch64"}
+
+
+def require(condition, error):
+    if not condition:
+        raise ValueError(error)
+
+
+def summarize(trial):
+    bundle = trial.parent
+    arch = (bundle / "architecture").read_text().strip()
+    require(arch in CPUS, "Unknown architecture")
+    sha, iso = (bundle / "source.sha256").read_text().split()
+    require(re.fullmatch("[0-9a-f]{64}", sha) and
+            iso == f"out/bilinux-research-{arch}.iso", "Unexpected ISO record")
+    install = (trial / "install.log").read_bytes()
+    early = install.find(b"bilinux-research-loaded")
+    require(0 <= early < install.find(b"DESKTOP-INSTALLED"), "Missing or unordered installer evidence")
+    lines = (trial / "result.log").read_text().splitlines()
+    markers = [line for line in lines if line.startswith("BILINUX-")]
+    require(markers == ["BILINUX-BEGIN", "BILINUX-PASSED"], "Missing or conflicting probe markers")
+    body = lines[lines.index(markers[0])+1:lines.index(markers[1])]
+    require("Environment and inputs match the recorded manifest" in body and
+            not any(line.startswith("Missing profile packages:") for line in body),
+            "Profile or input verification incomplete")
+    require("0 failed, 0 missing" in body and "PASS notebook plot and CPU predictions" in body,
+            "Research or notebook checks incomplete")
+    metrics = json.loads(body[-1])
+    require(metrics["architecture"] == CPUS[arch], "Wrong classifier architecture")
+    for key in ("accuracy", "macro_f1"):
+        require(0.90 <= metrics[key] <= 1, "Classifier below acceptance threshold")
+    return {"architecture": arch, "iso_sha256": sha, "accuracy": metrics["accuracy"],
+            "macro_f1": metrics["macro_f1"]}
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("trial", type=Path)
+    args = parser.parse_args()
+    try:
+        print(json.dumps(summarize(args.trial.resolve()), sort_keys=True))
+    except (OSError, ValueError, KeyError, TypeError, IndexError) as error:
+        sys.exit(f"Invalid trial: {error}")

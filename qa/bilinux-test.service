@@ -1,0 +1,8 @@
+[Unit]
+Description=bilinux disposable Research guest verification
+After=local-fs.target systemd-user-sessions.service
+
+[Service]
+Type=oneshot
+ExecStart=/bin/bash /usr/local/lib/bilinux-probe
+TimeoutStartSec=360

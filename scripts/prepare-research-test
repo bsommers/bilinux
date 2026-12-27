@@ -1,0 +1,22 @@
+#!/bin/bash
+# Emit only inert installer components. Build automated partitioning data inside
+# the runner's private directory just before starting a new VM.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+case ${1:-} in amd64|arm64) arch=$1 ;; *) echo "Usage: $0 amd64|arm64" >&2; exit 2 ;; esac
+scripts/check
+umask 077
+dir=$(mktemp -d "out/test-$arch.XXXXXX")
+iso="out/bilinux-research-$arch.iso"
+xorriso -report_about FAILURE -osirrox on -indev "$iso" \
+  -extract /linux "$dir/linux" -extract /initrd.gz "$dir/initrd.gz"
+cache=out/cache
+if [[ $arch == arm64 ]]; then cache+=/arm64; fi
+offset=$(stat -c %s "$cache/initrd.gz")
+tail -c "+$((offset+1))" "$dir/initrd.gz" | gzip -dc |
+  (cd "$dir"; cpio --quiet -i --no-absolute-filenames preseed.cfg)
+cp qa/{check-result,bilinux-probe,bilinux-test.service,disposable.cfg,run-research-test} scripts/capture-screen "$dir/"
+echo "$arch" >"$dir/architecture"
+sha256sum "$iso" >"$dir/source.sha256"
+(cd "$dir"; sha256sum source.sha256 check-result linux initrd.gz preseed.cfg architecture bilinux-probe bilinux-test.service disposable.cfg run-research-test capture-screen >checksums)
+echo "$dir"

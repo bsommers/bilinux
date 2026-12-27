@@ -1,0 +1,22 @@
+#!/bin/bash
+# Runs only on the disposable guest. Open the private result port before dropping privileges.
+set -eu
+port=/dev/virtio-ports/org.bilinux.result
+for i in {1..60}; do [[ -c $port ]] && break; sleep 1; done
+[[ -c $port ]]
+exec >"$port" 2>&1
+echo BILINUX-BEGIN
+trap 'echo BILINUX-FAILED' ERR
+cd /home/tester
+runuser -u tester -- /bin/bash -ec '
+  test -s .config/i3/config
+  dpkg-query -W bilinux-base
+  work=$(mktemp -d)
+  bilinux-lab init "$work/project"
+  cd "$work/project"
+  bilinux-lock capture env.json --input regression/train.py
+  bilinux-lock verify env.json
+  python3 -c "import json; raise SystemExit(bool(json.load(open(\"env.json\"))[\"missing\"]))"
+  bilinux-lab check
+'
+echo BILINUX-PASSED

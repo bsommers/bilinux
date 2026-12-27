@@ -41,3 +41,7 @@ Workaround and retest result
 ```
 
 For scientific results include the exact package inventory, random seed, input hash, comparison tolerance and observed output. A failing result with a small reproducible example is useful even without a proposed fix.
+
+## Retain useful lab lessons
+
+For repeatable release work, see the [release skill](skills/bilinux-release/SKILL.md) and [VM test guide](docs/INSTALL-TEST.md). When a lab run fails, distinguish a product issue from a harness failure. Preserve a minimal, sanitized reproducer. Add a test that fails under the previous behavior, fix the shared tool and repeat the affected stage. Record evidence by architecture. Keep temporary responses, credentials, preseed overrides and private monitor paths outside published artifacts.

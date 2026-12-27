@@ -1,0 +1,75 @@
+#!/usr/bin/env python3
+"""Save one PPM frame through a local QEMU human monitor socket."""
+import argparse
+import os
+from pathlib import Path
+import socket
+import tempfile
+import time
+
+
+def response(sock, deadline):
+    data = bytearray()
+    while not data.endswith(b"(qemu) "):
+        remaining = deadline - time.monotonic()
+        if remaining <= 0:
+            raise TimeoutError("waiting for QEMU prompt")
+        sock.settimeout(remaining)
+        chunk = sock.recv(8192)
+        if not chunk:
+            raise OSError("QEMU closed the monitor before returning a prompt")
+        data.extend(chunk)
+        if len(data) > 2_000_000:
+            raise ValueError("unexpectedly long monitor response")
+    return data
+
+
+def capture(monitor, output, timeout):
+    if output.suffix.lower() != ".ppm":
+        raise ValueError("output must end in .ppm")
+    if os.path.lexists(output):
+        raise FileExistsError(f"output already exists: {output}")
+    with tempfile.TemporaryDirectory(dir=output.parent) as work:
+        frame = Path(work) / "frame.ppm"
+        if not str(frame).isprintable():
+            raise ValueError("output directory contains control characters")
+        name = str(frame).replace("\\", "\\\\").replace('"', '\\"')
+        deadline = time.monotonic() + timeout
+        with socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as sock:
+            sock.settimeout(timeout)
+            sock.connect(str(monitor))
+            response(sock, deadline)
+            sock.sendall(f'screendump "{name}"\n'.encode())
+            reply = response(sock, deadline)
+        if not frame.is_file():
+            raise OSError(f"QEMU produced no frame: {bytes(reply[-240:])!r}")
+        with frame.open("rb") as image:
+            if image.readline(8).strip() != b"P6":
+                raise ValueError("expected a binary PPM frame")
+            width, height = map(int, image.readline(64).split())
+            if min(width, height) < 1 or image.readline(8).strip() != b"255":
+                raise ValueError("invalid PPM dimensions or sample depth")
+            if frame.stat().st_size != image.tell() + width * height * 3:
+                raise ValueError("incomplete PPM frame")
+        frame.chmod(0o600)
+        # A concurrent creator wins. Never replace an existing file or link.
+        os.link(frame, output)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("monitor", type=Path)
+    parser.add_argument("output", type=Path)
+    parser.add_argument("--timeout", type=float, default=15, help="seconds to wait")
+    args = parser.parse_args()
+    if not 0 < args.timeout <= 300:
+        parser.error("timeout must be greater than zero and at most 300 seconds")
+    try:
+        capture(args.monitor.absolute(), args.output.absolute(), args.timeout)
+    except (OSError, ValueError) as error:
+        parser.exit(1, f"capture-screen: {error}\n")
+    print(args.output.absolute())
+
+
+if __name__ == "__main__":
+    main()

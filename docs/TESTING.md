@@ -33,3 +33,7 @@ For an execution test run `scripts/check-notebook` as a normal user in a Researc
 `python3 -m unittest discover -s tests -v` exercises manifest drift, invalid paths, portability, archive corruption, installation conflicts and file changes. Optional tool tests use a temporary home and small test archives. The fixture contains no vendor executable and makes no network requests. Run these checks as a normal user.
 
 For each installed Research guest, run [the packaged first-run sequence](RELEASE-0.3.0.md#first-run), then `bilinux-lab check` and repeat verification. Test the [optional tools](TOOLS.md) separately with an empty user tool directory. Validate their version output before trying the Julia reference. A Goose version check needs no provider or credentials.
+
+## Repeat a full disk test
+
+[Prepare an isolated Research trial](INSTALL-TEST.md) for the target architecture. The bundle records the ISO digest and adds test answers only inside its disposable trial directory. The guest writes results through a dedicated virtio channel. Inspect the [display capture](SCREENSHOT.md) separately. Run `python3 -m unittest discover -s tests` to exercise the manifest, archive, HMP and contradictory-result regression cases without a VM.
