@@ -9,6 +9,10 @@ import sys
 CPUS = {"amd64": "x86_64", "arm64": "aarch64"}
 
 
+REQUIRED = set("""regression gcc g++ gfortran rustc go R numpy scipy pandas
+matplotlib sklearn torch buildah podman kubectl nix""".split())
+
+
 def require(condition, error):
     if not condition:
         raise ValueError(error)
@@ -33,10 +37,15 @@ def summarize(trial):
             "Profile or input verification incomplete")
     require("0 failed, 0 missing" in body and "PASS notebook plot and CPU predictions" in body,
             "Research or notebook checks incomplete")
+    checks = {line.split()[1] for line in body if line.startswith("PASS ")}
+    missing = REQUIRED - checks
+    require(not missing, f"Missing checks: {sorted(missing)}")
+    require(not any(line.startswith(("FAIL ", "MISSING ")) for line in body),
+            "Contradictory workload output")
     metrics = json.loads(body[-1])
     require(metrics["architecture"] == CPUS[arch], "Wrong classifier architecture")
     for key in ("accuracy", "macro_f1"):
-        require(0.90 <= metrics[key] <= 1, "Classifier below acceptance threshold")
+        require(type(metrics[key]) in (float, int) and 0.90 <= metrics[key] <= 1, "Classifier below acceptance threshold")
     return {"architecture": arch, "iso_sha256": sha, "accuracy": metrics["accuracy"],
             "macro_f1": metrics["macro_f1"]}
 

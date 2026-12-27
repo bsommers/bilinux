@@ -7,6 +7,23 @@ import unittest
 CHECK = Path(__file__).resolve().parents[1] / "qa/check-result"
 GOOD = """BILINUX-BEGIN
 Environment and inputs match the recorded manifest
+PASS regression
+PASS gcc
+PASS g++
+PASS gfortran
+PASS rustc
+PASS go
+PASS R
+PASS numpy
+PASS scipy
+PASS pandas
+PASS matplotlib
+PASS sklearn
+PASS torch
+PASS buildah
+PASS podman
+PASS kubectl
+PASS nix
 0 failed, 0 missing
 PASS notebook plot and CPU predictions
 {"architecture": "aarch64", "accuracy": 0.96, "macro_f1": 0.95}
@@ -36,6 +53,11 @@ class TrialTest(unittest.TestCase):
     def test_missing_install_evidence(self):
         self.install.write_text("DESKTOP-INSTALLED")
         self.assertNotEqual(self.check(GOOD), 0)
+
+    def test_incomplete_suite(self):
+        for change in ("", "FAIL torch", "PASS torch\nFAIL gcc"):
+            self.assertNotEqual(self.check(GOOD.replace("PASS torch", change)), 0)
+        self.assertNotEqual(self.check(GOOD.replace("0.96", "true")), 0)
 
     def test_conflicting_evidence(self):
         for text in [GOOD.rstrip() + "-suffix", "BILINUX-FAILED\n" + GOOD,
