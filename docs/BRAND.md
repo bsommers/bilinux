@@ -59,6 +59,8 @@ bilinux-theme preview synapse i3
 bilinux-theme apply synapse i3
 ```
 
-Press **Super+Shift+C** to reload. To return to Ridgeline, run `bilinux-theme restore i3` and reload. Only the selected session's stock or recognized themed configuration is replaced. If you customized it, use the preview diff against the stock template to merge just the lines you want. The greeter stays unchanged.
+In an i3 terminal, run `i3-msg restart` to refresh the wallpaper and colors. A configuration reload alone leaves the previous wallpaper in place. In Sway, press **Super+Shift+C**. To return to Ridgeline, run `bilinux-theme restore i3` or `bilinux-theme restore sway` and repeat the corresponding refresh step.
+
+Only the selected session's stock or recognized themed configuration is replaced. If you customized it, use the preview diff against the stock template to merge just the lines you want. The greeter stays unchanged.
 
 The icon sets are independent. Choose the matching name in your GTK icon theme selector or set `gtk-icon-theme-name=bilinux-synapse` in the existing `[Settings]` section of `~/.config/gtk-3.0/settings.ini` and restart the application. Each set supplies 16 common names and a bilinux emblem. Other names fall back to Adwaita and hicolor. Applications with bundled icons may keep their own artwork.

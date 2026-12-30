@@ -94,7 +94,8 @@ def main():
         temp.replace(target)
     finally:
         temp.unlink(missing_ok=True)
-    print(f"Updated {target}. Press Super+Shift+C in {args.session} to reload.")
+    refresh = "Run i3-msg restart" if args.session == "i3" else "Press Super+Shift+C"
+    print(f"Updated {target}. {refresh} to refresh the desktop.")
 
 
 if __name__ == "__main__":

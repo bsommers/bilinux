@@ -37,11 +37,15 @@ class ThemeTest(unittest.TestCase):
                 target.parent.mkdir()
                 shutil.copyfile(ROOT / "package/etc/skel/.config" / session / "config", target)
                 stock = target.read_bytes()
+                refresh = b"i3-msg restart" if session == "i3" else b"Super+Shift+C"
                 for name in NAMES:
-                    subprocess.run([CLI, "apply", name, session], env=env, check=True,
-                                   capture_output=True)
+                    result = subprocess.run([CLI, "apply", name, session], env=env,
+                                            check=True, capture_output=True)
+                    self.assertIn(refresh, result.stdout)
                     self.assertIn(f"/{name}.jpg", target.read_text())
-                subprocess.run([CLI, "restore", session], env=env, check=True, capture_output=True)
+                result = subprocess.run([CLI, "restore", session], env=env,
+                                        check=True, capture_output=True)
+                self.assertIn(refresh, result.stdout)
                 self.assertEqual(stock, target.read_bytes())
                 target.write_bytes(stock + b"# private\n")
                 result = subprocess.run([CLI, "apply", "orbit", session], env=env, capture_output=True)

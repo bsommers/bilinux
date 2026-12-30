@@ -8,6 +8,14 @@ The [rootless check](RESEARCH.md#rootless-containers) passed twice on each exist
 
 This establishes a baseline for existing users. Fresh accounts and 0.4.0 installation media remain untested.
 
+## 0.3.1 desktop themes
+
+[Orbit, Prism, Synapse and restored Ridgeline](screenshots/themes-031.jpg) appear left to right, with i3 above Sway. On amd64 Ubuntu, we extracted bilinux-base 0.3.1 into a temporary directory, used fresh copies of the stock configurations and redirected session asset paths to the extracted package. Both i3 on Xvfb and headless Sway displayed all three wallpapers and returned to Ridgeline. Both restored files matched the stock templates byte for byte.
+
+An i3 reload changed colors but kept the old wallpaper. Repeating the test with `i3-msg restart` refreshed both. Sway accepted `swaymsg reload`. The [theme instructions](BRAND.md#apply-to-i3-or-sway) and CLI now distinguish the two.
+
+All four ISO payload checks and the amd64 Core BIOS and Research UEFI installer probes passed. A separate overlay of an existing amd64 Research VM reached the LightDM greeter. This run did not verify an interactive login, a fresh 0.3.1 installation or arm64 boot.
+
 ## 0.3.0 Research workstation
 
 [Build source](https://github.com/bsommers/bilinux/commit/47d283e) · [Repeat the disk tests](INSTALL-TEST.md)
