@@ -1,6 +1,6 @@
 # bilinux handbook
 
-[Project home](../README.md) · [Desktop gallery](GALLERY.md) · [Test evidence](TEST_RESULTS.md) · [Roadmap](ROADMAP.md)
+[Project home](../README.md) · [Desktop gallery](GALLERY.md) · [Test evidence](TEST_RESULTS.md) · [Roadmap](ROADMAP.md) · [Process isolation research](ISOLATION.md)
 
 [0.3.0 release notes](RELEASE-0.3.0.md) · [Notebook](NOTEBOOK.md) · [Digits](DIGITS.md) · [Environment records](LOCK.md) · [Julia and Goose](TOOLS.md)
 
